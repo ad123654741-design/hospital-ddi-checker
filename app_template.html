@@ -3,31 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>本院藥品交互作用比對查詢系統 | Hospital DDI Clinical Checker</title>
+  <title>本院處方安全檢核系統｜北榮玉里分院</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* =========================================================================
-       Design System Tokens & Zero-Clip Global Reset
+       Clinical Design System Tokens — Subtractive, Calm, Zero-Clip Precision
        ========================================================================= */
     :root {
-      --bg-app: #f1f5f9;
+      --bg-canvas: #f3f6fa;
       --bg-surface: #ffffff;
       --bg-subtle: #f8fafc;
-      --bg-muted: #e2e8f0;
-      --border: #cbd5e1;
-      --border-soft: #e2e8f0;
+      --bg-muted: #e8eef5;
+      --border: #d0dae6;
+      --border-soft: #e5ecf3;
       --text-primary: #0f172a;
       --text-secondary: #475569;
       --text-muted: #64748b;
 
-      --brand: #1e40af;
-      --brand-hover: #1d4ed8;
+      --brand: #1d4ed8;
+      --brand-hover: #1e40af;
       --brand-soft: #eff6ff;
       --brand-border: #bfdbfe;
 
-      /* Micromedex Severity Palette */
+      /* Renal Accent (Teal-Indigo Clinical Tone) */
+      --renal: #0f766e;
+      --renal-bg: #f0fdfa;
+      --renal-border: #99f6e4;
+
+      /* Micromedex Severity Tokens */
       --sev-contra: #9f1239;
       --sev-contra-bg: #fff1f2;
       --sev-contra-border: #fecdd3;
@@ -55,31 +60,34 @@
       --radius-sm: 6px;
       --radius-md: 10px;
       --radius-lg: 14px;
-      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.07);
-      --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.12);
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.14);
 
-      --header-h: 54px;
-      --mobile-nav-h: 58px;
+      --header-h: 52px;
       --font-sans: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     html.dark {
-      --bg-app: #0b1120;
+      --bg-canvas: #0a101d;
       --bg-surface: #111827;
-      --bg-subtle: #182234;
+      --bg-subtle: #172033;
       --bg-muted: #1e293b;
-      --border: #334155;
-      --border-soft: #1f2d42;
+      --border: #2e3c52;
+      --border-soft: #1f2b3f;
       --text-primary: #f1f5f9;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
 
       --brand: #60a5fa;
       --brand-hover: #93c5fd;
-      --brand-soft: rgba(37, 99, 235, 0.18);
-      --brand-border: rgba(96, 165, 250, 0.35);
+      --brand-soft: rgba(59, 130, 246, 0.16);
+      --brand-border: rgba(96, 165, 250, 0.36);
+
+      --renal: #2dd4bf;
+      --renal-bg: rgba(15, 118, 110, 0.22);
+      --renal-border: rgba(45, 212, 191, 0.36);
 
       --sev-contra: #fda4af;
       --sev-contra-bg: rgba(159, 18, 57, 0.24);
@@ -106,9 +114,7 @@
       --ok-border: rgba(52, 211, 153, 0.36);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -119,27 +125,22 @@
       overflow: hidden;
       overflow-x: clip;
       font-family: var(--font-sans);
-      background: var(--bg-app);
+      background: var(--bg-canvas);
       color: var(--text-primary);
       -webkit-font-smoothing: antialiased;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.48;
     }
 
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: inherit;
-      color: inherit;
-    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
 
-    /* Crisp custom scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
     /* =========================================================================
-       App Shell Layout (Zero Outer Scroll — Dual-Pane Desktop / Tabbed Mobile)
+       App Shell & Top Header
        ========================================================================= */
     .app-shell {
       display: flex;
@@ -151,13 +152,12 @@
       overflow-x: clip;
     }
 
-    /* Header */
     .app-header {
       flex: 0 0 auto;
       height: var(--header-h);
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border);
-      padding: 0 14px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -174,9 +174,9 @@
     }
 
     .brand-logo {
-      flex: 0 0 34px;
-      width: 34px;
-      height: 34px;
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
       border-radius: 9px;
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
       color: #ffffff;
@@ -184,33 +184,39 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13px;
       letter-spacing: -0.02em;
-      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.28);
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.24);
     }
 
-    .brand-text {
-      min-width: 0;
+    .brand-title-wrap {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
     .brand-title {
       font-size: 15px;
       font-weight: 800;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: var(--text-primary);
     }
 
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
+    .hosp-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex-shrink: 0;
     }
 
     .header-actions {
@@ -220,12 +226,12 @@
       flex: 0 0 auto;
     }
 
-    /* Unified Button & Control Tokens */
+    /* Unified Controls */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       height: 34px;
       padding: 0 11px;
       border-radius: var(--radius-sm);
@@ -236,33 +242,38 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.08s;
+      transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.08s;
     }
     .btn:hover { background: var(--bg-subtle); border-color: var(--text-muted); }
     .btn:active { transform: scale(0.98); }
     .btn:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px var(--brand); border-color: var(--brand); }
-    .btn-sm { height: 29px; padding: 0 9px; font-size: 12px; }
-    .btn-xs { height: 25px; padding: 0 8px; font-size: 11.5px; }
-    .btn-icon { width: 34px; padding: 0; }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+    .btn-xs { height: 26px; padding: 0 8px; font-size: 11.5px; }
+    .btn-icon { width: 32px; padding: 0; }
     .btn-primary {
       background: var(--brand);
       border-color: var(--brand);
       color: #ffffff;
     }
     .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
-    html.dark .btn-primary { color: #0b1120; font-weight: 700; }
+    html.dark .btn-primary { color: #0a101d; font-weight: 700; }
     .btn-soft {
       background: var(--brand-soft);
       border-color: var(--brand-border);
       color: var(--brand);
     }
     .btn-soft:hover { filter: brightness(0.96); }
+    .btn-renal-soft {
+      background: var(--renal-bg);
+      border-color: var(--renal-border);
+      color: var(--renal);
+    }
     .btn-danger-soft {
       background: var(--sev-major-bg);
       border-color: var(--sev-major-border);
       color: var(--sev-major);
     }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; pointer-events: none; }
 
     .status-dot {
       width: 7px;
@@ -275,12 +286,9 @@
     .status-dot.offline { background: #3b82f6; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    /* Mobile Persistent Order Mini-Strip (hidden on Desktop) */
-    .mobile-order-strip {
-      display: none;
-    }
-
-    /* Main Workspace Container */
+    /* =========================================================================
+       Dual-Pane Desktop Workspace
+       ========================================================================= */
     .workspace {
       flex: 1 1 auto;
       min-height: 0;
@@ -289,10 +297,9 @@
       overflow: hidden;
     }
 
-    /* Left Panel (Order Builder) */
     .pane-left {
-      flex: 0 0 410px;
-      width: 410px;
+      flex: 0 0 388px;
+      width: 388px;
       min-width: 0;
       min-height: 0;
       background: var(--bg-surface);
@@ -302,7 +309,6 @@
       overflow: hidden;
     }
 
-    /* Right Panel (Results / Matrix / Library) */
     .pane-right {
       flex: 1 1 auto;
       min-width: 0;
@@ -310,7 +316,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: var(--bg-app);
+      background: var(--bg-canvas);
     }
 
     .pane-section-head {
@@ -325,16 +331,27 @@
       min-height: 0;
       overflow-y: auto;
       overflow-x: clip;
-      padding: 12px 14px;
+      padding: 14px 16px 20px;
       -webkit-overflow-scrolling: touch;
     }
 
+    .pane-left .pane-scroll {
+      padding: 10px 12px 16px;
+    }
+
     /* =========================================================================
-       Search Input & Filter Chips (Border-Safe)
+       Search Row (Compact — Inline Paste Button Eliminates Extra Row)
        ========================================================================= */
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
     .search-box {
       position: relative;
-      width: 100%;
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .search-input-wrap {
       display: flex;
@@ -346,7 +363,7 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.14s, box-shadow 0.14s, background 0.14s;
     }
     .search-input-wrap:focus-within {
       background: var(--bg-surface);
@@ -364,19 +381,29 @@
     }
     .search-input::placeholder { color: var(--text-muted); }
 
+    .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      flex: 0 0 auto;
+    }
+
     .chip-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
       margin-top: 8px;
     }
-
     .chip {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      height: 26px;
+      height: 25px;
       padding: 0 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -386,38 +413,25 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.14s;
+      transition: all 0.13s;
     }
     .chip:hover { border-color: var(--brand); color: var(--brand); }
-    .chip.active {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #ffffff;
-    }
-    html.dark .chip.active { color: #0b1120; }
+    .chip.active { background: var(--brand); border-color: var(--brand); color: #ffffff; }
+    html.dark .chip.active { color: #0a101d; }
 
-    /* Quick Action Bar inside Left Pane */
-    .quick-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .quick-bar .btn { flex: 1 1 0; min-width: 0; }
-
-    /* Search Dropdown Results */
+    /* Search Dropdown */
     .search-dropdown {
       position: absolute;
       left: 0;
       right: 0;
       top: calc(100% + 5px);
-      max-height: 310px;
+      max-height: 320px;
       overflow-y: auto;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-md);
-      z-index: 40;
+      z-index: 45;
       display: none;
     }
     .search-dropdown.open { display: block; }
@@ -430,11 +444,11 @@
       padding: 8px 10px;
       border-bottom: 1px solid var(--border-soft);
       cursor: pointer;
-      transition: background 0.12s;
+      transition: background 0.1s;
     }
     .search-item:last-child { border-bottom: none; }
     .search-item:hover, .search-item.highlighted { background: var(--brand-soft); }
-    .search-item.added { opacity: 0.65; }
+    .search-item.added { opacity: 0.6; }
 
     .search-item-main { min-width: 0; flex: 1; }
     .search-item-top {
@@ -444,6 +458,7 @@
       flex-wrap: wrap;
       margin-bottom: 2px;
     }
+
     .code-pill {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -482,21 +497,24 @@
       line-height: 1.4;
       border: 1px solid transparent;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .badge-tcm { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
     html.dark .badge-tcm { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); }
+    .badge-renal { background: var(--renal-bg); color: var(--renal); border-color: var(--renal-border); cursor: pointer; }
+    .badge-renal:hover { filter: brightness(0.95); }
     .badge-warn { background: var(--sev-moderate-bg); color: var(--sev-moderate); border-color: var(--sev-moderate-border); }
     .badge-alert { background: var(--sev-major-bg); color: var(--sev-major); border-color: var(--sev-major-border); }
     .badge-muted { background: var(--bg-subtle); color: var(--text-muted); border-color: var(--border); }
     .badge-ing { background: var(--brand-soft); color: var(--brand); border-color: var(--brand-border); font-weight: 600; }
 
-    /* Selected Prescription List */
+    /* Order List */
     .list-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 14px;
+      padding: 8px 14px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border-soft);
       font-size: 12px;
@@ -508,16 +526,17 @@
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 9px 10px;
-      margin-bottom: 8px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
       box-shadow: var(--shadow-xs);
-      transition: border-color 0.15s;
+      transition: border-color 0.14s;
     }
     .order-card:last-child { margin-bottom: 0; }
     .order-card:hover { border-color: var(--brand); }
     .order-card.has-contra { border-left: 3.5px solid var(--sev-contra); }
     .order-card.has-major { border-left: 3.5px solid var(--sev-major); }
     .order-card.has-moderate { border-left: 3.5px solid var(--sev-moderate); }
+    .order-card.has-renal-only { border-left: 3.5px solid var(--renal); }
 
     .order-card-top {
       display: flex;
@@ -541,15 +560,18 @@
     .order-card-generic {
       font-size: 11.5px;
       color: var(--text-muted);
-      margin-top: 2px;
-      word-break: break-word;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .order-card-ings {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      margin-top: 6px;
+      margin-top: 5px;
     }
+
     .remove-btn {
       flex: 0 0 24px;
       width: 24px;
@@ -562,19 +584,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1;
     }
     .remove-btn:hover { background: var(--sev-major-bg); border-color: var(--sev-major-border); color: var(--sev-major); }
 
     /* =========================================================================
-       Right Panel: Subtabs, KPI Summary, Copy Toolbar, DDI Result Cards
+       Right Assessment Stage: Segmented Top Bar, KPI, Copy Bar, Cards
        ========================================================================= */
     .right-top-bar {
       flex: 0 0 auto;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -587,18 +609,21 @@
       padding: 3px;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 9px;
       gap: 2px;
     }
     .seg-tab {
-      height: 28px;
-      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 29px;
+      padding: 0 12px;
       border: none;
       border-radius: 6px;
       background: transparent;
       color: var(--text-secondary);
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.14s;
@@ -608,8 +633,25 @@
       color: var(--brand);
       box-shadow: var(--shadow-xs);
     }
+    .seg-tab[data-view="renal"].active { color: var(--renal); }
+    .tab-pill-cnt {
+      padding: 0 6px;
+      min-width: 18px;
+      height: 17px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+    }
+    .tab-pill-cnt.danger { background: var(--sev-major); color: #ffffff; }
+    .tab-pill-cnt.renal { background: var(--renal); color: #ffffff; }
+    html.dark .tab-pill-cnt.danger, html.dark .tab-pill-cnt.renal { color: #0a101d; }
 
-    /* Risk Filter KPI Bar */
+    /* KPI Pills */
     .kpi-bar {
       display: flex;
       align-items: center;
@@ -621,7 +663,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      height: 32px;
+      height: 31px;
       padding: 0 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -630,7 +672,7 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.14s;
+      transition: all 0.13s;
       white-space: nowrap;
     }
     .kpi-pill:hover { border-color: var(--text-muted); }
@@ -644,8 +686,8 @@
     }
     .kpi-pill.active { border-color: var(--brand); background: var(--brand); color: #ffffff; }
     .kpi-pill.active .cnt { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
-    html.dark .kpi-pill.active { color: #0b1120; }
-    html.dark .kpi-pill.active .cnt { background: rgba(0, 0, 0, 0.22); color: #0b1120; }
+    html.dark .kpi-pill.active { color: #0a101d; }
+    html.dark .kpi-pill.active .cnt { background: rgba(0, 0, 0, 0.22); color: #0a101d; }
 
     .kpi-pill.sev-contra.has-items { border-color: var(--sev-contra-border); background: var(--sev-contra-bg); color: var(--sev-contra); }
     .kpi-pill.sev-contra.active { background: var(--sev-contra); color: #fff; border-color: var(--sev-contra); }
@@ -661,9 +703,9 @@
     html.dark .kpi-pill.sev-major.active,
     html.dark .kpi-pill.sev-moderate.active,
     html.dark .kpi-pill.sev-minor.active,
-    html.dark .kpi-pill.sev-dup.active { color: #0b1120; }
+    html.dark .kpi-pill.sev-dup.active { color: #0a101d; }
 
-    /* Pharmacist Copy Toolbar */
+    /* Copy Toolbar */
     .copy-toolbar {
       display: flex;
       align-items: center;
@@ -685,7 +727,7 @@
     }
 
     .select-input {
-      height: 29px;
+      height: 28px;
       padding: 0 8px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
@@ -708,15 +750,15 @@
       user-select: none;
     }
     .custom-cb {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       accent-color: var(--brand);
       cursor: pointer;
       margin: 0;
       flex: 0 0 auto;
     }
 
-    /* Syndrome / Clinical Alert Banners */
+    /* Syndrome Banners */
     .syndrome-banner {
       display: flex;
       align-items: flex-start;
@@ -726,22 +768,13 @@
       border-radius: var(--radius-md);
       border: 1px solid var(--sev-major-border);
       background: var(--sev-major-bg);
-      color: var(--text-primary);
     }
-    .syndrome-banner.dup-banner {
-      border-color: var(--sev-dup-border);
-      background: var(--sev-dup-bg);
-    }
-    .syndrome-title {
-      font-weight: 800;
-      font-size: 13px;
-      color: var(--sev-major);
-      margin-bottom: 2px;
-    }
-    .syndrome-banner.dup-banner .syndrome-title { color: var(--sev-dup); }
+    .syndrome-title { font-weight: 800; font-size: 13px; color: var(--sev-major); margin-bottom: 2px; }
     .syndrome-desc { font-size: 12.5px; color: var(--text-secondary); }
 
-    /* Micromedex DDI Card */
+    /* =========================================================================
+       Micromedex DDI Result Cards
+       ========================================================================= */
     .ddi-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
@@ -749,12 +782,9 @@
       margin-bottom: 10px;
       box-shadow: var(--shadow-xs);
       overflow: hidden;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.14s, box-shadow 0.14s;
     }
-    .ddi-card.selected-card {
-      border-color: var(--brand);
-      box-shadow: inset 0 0 0 1px var(--brand);
-    }
+    .ddi-card.selected-card { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
     .ddi-card.sev-Contraindicated { border-left: 4px solid var(--sev-contra); }
     .ddi-card.sev-Major { border-left: 4px solid var(--sev-major); }
     .ddi-card.sev-Moderate { border-left: 4px solid var(--sev-moderate); }
@@ -769,24 +799,12 @@
       gap: 8px;
       border-bottom: 1px solid var(--border-soft);
     }
-    .ddi-head-left {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
-    .ddi-badges {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-      margin-bottom: 5px;
-    }
+    .ddi-head-left { display: flex; align-items: flex-start; gap: 8px; min-width: 0; flex: 1; }
+    .ddi-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 5px; }
+
     .sev-badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
       padding: 2px 8px;
       border-radius: 5px;
       font-size: 11.5px;
@@ -825,7 +843,6 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--text-primary);
-      word-break: break-word;
     }
     .pair-drug-tag {
       display: inline-flex;
@@ -846,25 +863,16 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .pair-drug-tag span {
-      min-width: 0;
-      word-break: break-word;
-    }
+    .pair-drug-tag span { min-width: 0; word-break: break-word; }
 
     .ddi-summary-line {
       margin-top: 6px;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-primary);
-      line-height: 1.45;
+      line-height: 1.48;
     }
-
-    .ddi-head-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex: 0 0 auto;
-    }
+    .ddi-head-actions { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
 
     .ddi-card-body {
       padding: 10px 12px 12px;
@@ -888,72 +896,235 @@
       font-size: 11px;
       font-weight: 800;
       color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       margin-bottom: 3px;
     }
     .detail-text {
+      font-size: 12.5px;
+      color: var(--text-primary);
+      line-height: 1.52;
+      word-break: break-word;
+    }
+
+    /* =========================================================================
+       Renal Dose Adjustment Panel & Structured Cards
+       ========================================================================= */
+    .renal-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .renal-input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .renal-num-wrap {
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      gap: 4px;
+    }
+    .renal-num-wrap:focus-within {
+      border-color: var(--renal);
+      box-shadow: inset 0 0 0 1px var(--renal);
+      background: var(--bg-surface);
+    }
+    .renal-num-input {
+      width: 58px;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      text-align: right;
+    }
+    .renal-unit { font-size: 11px; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+
+    .stage-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .stage-chip {
+      height: 27px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.13s;
+    }
+    .stage-chip:hover { border-color: var(--renal); color: var(--renal); }
+    .stage-chip.active { background: var(--renal); border-color: var(--renal); color: #ffffff; }
+    html.dark .stage-chip.active { color: #0a101d; }
+
+    .renal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--renal);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+    .renal-card.risk-High { border-left-color: var(--sev-major); }
+    .renal-card.selected-card { border-color: var(--renal); box-shadow: inset 0 0 0 1px var(--renal); }
+
+    .renal-card-head {
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .renal-card.collapsed .renal-card-head { border-bottom: none; }
+    .renal-card.collapsed .renal-card-body { display: none; }
+
+    .renal-drug-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .renal-matched-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .renal-card-body {
+      padding: 10px 12px 12px;
+      background: var(--bg-subtle);
+    }
+
+    .renal-tiers {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .renal-tier-row {
+      display: grid;
+      grid-template-columns: 124px minmax(0, 1fr);
+      border-bottom: 1px solid var(--border-soft);
+      transition: background 0.14s;
+    }
+    .renal-tier-row:last-child { border-bottom: none; }
+
+    .renal-tier-key {
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border-right: 1px solid var(--border-soft);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+    .renal-tier-val {
+      padding: 8px 11px;
       font-size: 12.5px;
       color: var(--text-primary);
       line-height: 1.5;
       word-break: break-word;
     }
 
-    /* Empty / Safe State */
+    /* Active Patient Renal Tier Highlight */
+    .renal-tier-row.tier-active {
+      background: var(--renal-bg);
+      box-shadow: inset 3px 0 0 var(--renal);
+    }
+    .renal-tier-row.tier-active .renal-tier-key {
+      background: transparent;
+      color: var(--renal);
+    }
+    .renal-tier-row.tier-active.tier-danger {
+      background: var(--sev-major-bg);
+      box-shadow: inset 3px 0 0 var(--sev-major);
+    }
+    .renal-tier-row.tier-active.tier-danger .renal-tier-key {
+      color: var(--sev-major);
+    }
+    .renal-tier-row.tier-active .renal-tier-val { font-weight: 700; }
+
+    .renal-note-foot {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      word-break: break-word;
+    }
+
+    .renal-safe-note {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       Calm Minimal Empty / Safe States (Subtractive Design)
+       ========================================================================= */
     .empty-state {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 28px 20px;
+      padding: 36px 20px;
       text-align: center;
-      margin: 6px 0;
+      margin: 4px 0;
     }
-    .empty-state.safe-state {
-      border-color: var(--ok-border);
-      background: var(--ok-bg);
-    }
+    .empty-state.safe-state { border-color: var(--ok-border); background: var(--ok-bg); }
     .empty-icon {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       margin: 0 auto 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 19px;
       background: var(--brand-soft);
       color: var(--brand);
       border: 1px solid var(--brand-border);
     }
-    .empty-state.safe-state .empty-icon {
-      background: var(--bg-surface);
-      color: var(--ok);
-      border-color: var(--ok-border);
-    }
-    .empty-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
-    .empty-sub { font-size: 12.5px; color: var(--text-secondary); max-width: 460px; margin: 0 auto; }
-
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 8px;
-      margin-top: 14px;
-      text-align: left;
-    }
-    .preset-card {
-      padding: 10px 11px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      cursor: pointer;
-      transition: all 0.14s;
-    }
-    .preset-card:hover { border-color: var(--brand); background: var(--brand-soft); }
-    .preset-card-title { font-size: 12.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 3px; }
-    .preset-card-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
+    .empty-state.safe-state .empty-icon { background: var(--bg-surface); color: var(--ok); border-color: var(--ok-border); }
+    .empty-title { font-size: 14.5px; font-weight: 800; margin-bottom: 4px; }
+    .empty-sub { font-size: 12.5px; color: var(--text-muted); max-width: 360px; margin: 0 auto; }
 
     /* =========================================================================
-       Matrix View & Library Table (Scrollable Wrapper — Zero Page Clip)
+       Matrix Table
        ========================================================================= */
     .table-card {
       background: var(--bg-surface);
@@ -961,43 +1132,8 @@
       border-radius: var(--radius-md);
       overflow: hidden;
     }
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    table.clinical-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-    table.clinical-table.fixed-table {
-      table-layout: fixed;
-    }
-    table.clinical-table.fixed-table td,
-    table.clinical-table.fixed-table th {
-      word-break: break-word;
-      overflow-wrap: anywhere;
-    }
-    .matrix-row-head {
-      background: var(--bg-subtle);
-      max-width: 148px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .lib-mobile-cards {
-      display: none;
-    }
-    .lib-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 11px;
-      margin-bottom: 8px;
-      box-shadow: var(--shadow-xs);
-    }
-    .lib-card:last-child { margin-bottom: 0; }
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.clinical-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     table.clinical-table th, table.clinical-table td {
       padding: 8px 10px;
       border-bottom: 1px solid var(--border-soft);
@@ -1012,18 +1148,20 @@
       font-weight: 700;
       color: var(--text-secondary);
       white-space: nowrap;
-      position: sticky;
-      top: 0;
-      z-index: 2;
     }
-
+    .matrix-row-head {
+      background: var(--bg-subtle);
+      max-width: 152px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .matrix-cell {
       text-align: center !important;
       vertical-align: middle !important;
       min-width: 82px;
       font-weight: 700;
       font-size: 11.5px;
-      cursor: default;
     }
     .matrix-cell.diag { background: var(--bg-subtle); color: var(--text-muted); }
     .matrix-cell.clickable { cursor: pointer; }
@@ -1051,7 +1189,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
-      max-width: 580px;
+      max-width: 540px;
       max-height: calc(100dvh - 28px);
       background: var(--bg-surface);
       border: 1px solid var(--border);
@@ -1069,13 +1207,8 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .modal-title { font-size: 15px; font-weight: 800; }
-    .modal-body {
-      padding: 14px 16px;
-      overflow-y: auto;
-      flex: 1 1 auto;
-      min-height: 0;
-    }
+    .modal-title { font-size: 14.5px; font-weight: 800; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
     .modal-foot {
       padding: 10px 16px;
       border-top: 1px solid var(--border-soft);
@@ -1089,7 +1222,7 @@
 
     .textarea-box {
       width: 100%;
-      min-height: 125px;
+      min-height: 135px;
       padding: 10px 12px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
@@ -1137,54 +1270,21 @@
     html.dark .toast { background: #f8fafc; color: #0f172a; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Mobile Bottom Tab Bar (Hidden on Desktop) */
     .mobile-bottom-nav { display: none; }
 
     /* =========================================================================
-       Mobile & Tablet Responsive Optimization (< 1024px)
-       Anti-Scroll App Shell + Safe Areas + Zero Clipped Borders
+       Mobile & Tablet Dedicated Optimization (< 1024px)
+       Native 3-Tab App Shell · Minimal Scrolling · Zero Border Clipping
        ========================================================================= */
     @media (max-width: 1023px) {
-      :root {
-        --header-h: 48px;
-      }
+      :root { --header-h: 46px; }
 
-      .app-header {
-        padding: 0 10px;
-        gap: 6px;
-      }
-      .brand-logo { width: 30px; height: 30px; flex-basis: 30px; font-size: 12px; }
+      .app-header { padding: 0 10px; gap: 6px; }
+      .brand-logo { width: 28px; height: 28px; flex-basis: 28px; font-size: 11.5px; }
       .brand-title { font-size: 14px; }
-      .brand-sub { display: none; }
-      .hide-mobile { display: none !important; }
+      .hosp-pill, .kbd-hint, .hide-mobile { display: none !important; }
 
-      .mobile-order-strip {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 6px 10px;
-        background: var(--bg-subtle);
-        border-bottom: 1px solid var(--border);
-        flex: 0 0 auto;
-        min-height: 36px;
-      }
-      .mobile-order-strip.hidden { display: none; }
-      .mobile-strip-chips {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        overflow-x: auto;
-        flex: 1 1 auto;
-        min-width: 0;
-        scrollbar-width: none;
-      }
-      .mobile-strip-chips::-webkit-scrollbar { display: none; }
-
-      .workspace {
-        position: relative;
-        display: block;
-      }
+      .workspace { position: relative; display: block; }
 
       .pane-left, .pane-right {
         position: absolute;
@@ -1196,47 +1296,64 @@
       }
 
       .app-shell[data-mobile-tab="order"] .pane-left { display: flex; }
-      .app-shell[data-mobile-tab="results"] .pane-right { display: flex; }
-      .app-shell[data-mobile-tab="library"] .pane-right { display: flex; }
-      .app-shell[data-mobile-tab="results"] .mobile-order-strip,
-      .app-shell[data-mobile-tab="library"] .mobile-order-strip { display: none; }
-      .app-shell[data-mobile-tab="library"] #rightTopBar { display: none; }
-      #rightTopBar .seg-tab[data-view="library"] { display: none; }
+      .app-shell[data-mobile-tab="ddi"] .pane-right { display: flex; }
+      .app-shell[data-mobile-tab="renal"] .pane-right { display: flex; }
 
-      .lib-desktop-table { display: none; }
-      .lib-mobile-cards { display: block; }
-      .matrix-row-head { max-width: 112px; }
+      /* Mobile top sub-bar: hide completely on renal tab; on DDI tab show only 交互卡片/矩陣 + 展開 */
+      .app-shell[data-mobile-tab="renal"] #rightTopBar { display: none; }
+      #rightTopBar .seg-tab[data-view="renal"] { display: none; }
+      .right-top-bar { padding: 7px 10px; }
 
       .pane-section-head { padding: 9px 10px 8px; }
       .pane-scroll { padding: 9px 10px 14px; }
-      .right-top-bar { padding: 7px 10px; }
+      .pane-left .pane-scroll { padding: 8px 10px 12px; }
 
-      /* Compact KPI bar horizontal scroll on mobile so it stays 1 crisp row! */
       .kpi-bar {
         flex-wrap: nowrap;
         overflow-x: auto;
         padding-bottom: 2px;
         scrollbar-width: none;
-        margin-bottom: 8px;
       }
       .kpi-bar::-webkit-scrollbar { display: none; }
 
-      .copy-toolbar {
-        padding: 7px 9px;
-        gap: 6px;
-        margin-bottom: 8px;
-      }
-      .copy-toolbar-left, .copy-toolbar-right {
+      .stage-chips {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 4px;
         width: 100%;
-        justify-content: space-between;
+        overflow: visible;
+      }
+      .stage-chip {
+        padding: 0 2px;
+        font-size: 11px;
+        text-align: center;
+        justify-content: center;
+        display: inline-flex;
+        align-items: center;
       }
 
-      .ddi-card-head { padding: 9px 10px; }
-      .ddi-card-body {
-        grid-template-columns: 1fr;
-        padding: 8px 10px 10px;
-        gap: 6px;
+      .copy-toolbar { padding: 7px 9px; gap: 6px; margin-bottom: 8px; }
+      .copy-toolbar-left, .copy-toolbar-right { width: 100%; justify-content: space-between; }
+
+      .renal-filter-bar { padding: 8px 10px; gap: 7px; margin-bottom: 8px; }
+      .renal-input-group { width: 100%; justify-content: space-between; }
+
+      .ddi-card-head, .renal-card-head { padding: 9px 10px; }
+      .ddi-card-body { grid-template-columns: 1fr; padding: 8px 10px 10px; gap: 6px; }
+      .renal-card-body { padding: 8px 10px 10px; }
+
+      /* Mobile-native stacked key-value renal tiers: 0px horizontal overflow */
+      .renal-tier-row { grid-template-columns: 1fr; }
+      .renal-tier-key {
+        border-right: none;
+        border-bottom: 1px dashed var(--border-soft);
+        padding: 5px 9px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
       }
+      .renal-tier-val { padding: 6px 9px 8px; }
+      .matrix-row-head { max-width: 112px; }
 
       .mobile-bottom-nav {
         display: grid;
@@ -1271,6 +1388,11 @@
         border-color: var(--brand-border);
         color: var(--brand);
       }
+      .m-nav-btn[data-mtab="renal"].active {
+        background: var(--renal-bg);
+        border-color: var(--renal-border);
+        color: var(--renal);
+      }
       .m-nav-badge {
         position: absolute;
         top: 3px;
@@ -1289,132 +1411,123 @@
         font-family: var(--font-mono);
       }
       .m-nav-badge.danger { background: var(--sev-major); }
+      .m-nav-badge.renal { background: var(--renal); }
+      html.dark .m-nav-badge { color: #0a101d; }
       .m-nav-badge.hidden { display: none; }
 
-      .toast {
-        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-      }
+      .toast { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
     }
 
-    /* Utility */
     .hidden { display: none !important; }
     .mono { font-family: var(--font-mono); }
-    .text-muted { color: var(--text-muted); }
     .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .mt-2 { margin-top: 8px; }
-    .mt-3 { margin-top: 12px; }
   </style>
 </head>
 <body>
   <div id="appShell" class="app-shell" data-mobile-tab="order">
-    <!-- ==================== TOP HEADER ==================== -->
+    <!-- ==================== HEADER ==================== -->
     <header class="app-header">
       <div class="brand-group">
         <div class="brand-logo" aria-hidden="true">Rx</div>
-        <div class="brand-text">
-          <div class="brand-title">本院藥品交互作用比對查詢</div>
-          <div class="brand-sub" id="headerSub">Micromedex 分級標準 · 北榮玉里分院品項庫 · 支援中西藥及複方重複評估</div>
+        <div class="brand-title-wrap">
+          <div class="brand-title">本院處方安全檢核</div>
+          <span class="hosp-pill">北榮玉里分院</span>
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn btn-sm" id="btnSyncModal" title="Google Sheet 後端資料庫與同步設定">
+        <button type="button" class="btn btn-sm" id="btnSyncModal" title="Google Sheet 資料庫同步">
           <span class="status-dot offline" id="syncDot"></span>
-          <span id="syncLabel">資料庫</span>
+          <span id="syncLabel">離線庫</span>
         </button>
-        <button type="button" class="btn btn-sm hide-mobile" id="btnLegend" title="Micromedex 嚴重度與證據等級分級標準">
-          分級標準
-        </button>
-        <button type="button" class="btn btn-sm btn-icon" id="btnTheme" title="切換深色／淺色模式" aria-label="切換深色或淺色模式">
+        <button type="button" class="btn btn-sm btn-icon" id="btnLegend" title="Micromedex 分級標準" aria-label="分級標準">?</button>
+        <button type="button" class="btn btn-sm btn-icon" id="btnTheme" title="切換深色／淺色模式" aria-label="切換深淺主題">
           <span id="themeIcon">🌙</span>
         </button>
       </div>
     </header>
 
-    <!-- ==================== MOBILE COMPACT ORDER STRIP ==================== -->
-    <div id="mobileOrderStrip" class="mobile-order-strip hidden">
-      <div class="mobile-strip-chips" id="mobileStripChips"></div>
-      <button type="button" class="btn btn-xs btn-primary" id="btnMobileJumpResults">看結果</button>
-    </div>
-
-    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <!-- ==================== WORKSPACE ==================== -->
     <div class="workspace">
-      <!-- LEFT PANE: FORMULARY SEARCH & PRESCRIPTION ORDER -->
-      <section class="pane-left" aria-label="開立與選擇醫囑藥品">
+      <!-- LEFT PANE: PRESCRIPTION ORDER BUILDER -->
+      <section class="pane-left" aria-label="處方醫囑輸入">
         <div class="pane-section-head">
-          <div class="search-box">
-            <div class="search-input-wrap">
-              <span aria-hidden="true" style="color:var(--text-muted);font-size:14px;">🔍</span>
-              <input
-                type="text"
-                id="drugSearchInput"
-                class="search-input"
-                placeholder="輸入藥碼、商品名、學名、MDP 或中藥名..."
-                autocomplete="off"
-                spellcheck="false"
-              />
-              <button type="button" id="btnClearSearch" class="btn btn-xs hidden" style="height:22px;padding:0 6px;border:none;background:transparent;">✕</button>
+          <div class="search-row">
+            <div class="search-box">
+              <div class="search-input-wrap">
+                <span aria-hidden="true" style="color:var(--text-muted);font-size:13px;">🔍</span>
+                <input
+                  type="text"
+                  id="drugSearchInput"
+                  class="search-input"
+                  placeholder="藥碼、商品名、學名或中藥名..."
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <span class="kbd-hint">/</span>
+                <button type="button" id="btnClearSearch" class="btn btn-xs hidden" style="height:22px;padding:0 5px;border:none;background:transparent;">✕</button>
+              </div>
+              <div id="searchDropdown" class="search-dropdown" role="listbox"></div>
             </div>
-            <div id="searchDropdown" class="search-dropdown" role="listbox"></div>
+            <button type="button" class="btn btn-soft" id="btnOpenBatch" style="height:38px;padding:0 11px;" title="批次貼上多筆醫囑">📋 貼上</button>
           </div>
 
           <div class="chip-row" id="formularyFilterRow">
-            <button type="button" class="chip active" data-scope="active">現役品項</button>
-            <button type="button" class="chip" data-scope="western">僅西藥</button>
-            <button type="button" class="chip" data-scope="tcm">僅中藥</button>
+            <button type="button" class="chip active" data-scope="active">現役</button>
+            <button type="button" class="chip" data-scope="western">西藥</button>
+            <button type="button" class="chip" data-scope="tcm">中藥</button>
             <button type="button" class="chip" data-scope="all">含停用(S)</button>
-          </div>
-
-          <div class="quick-bar">
-            <button type="button" class="btn btn-sm btn-soft" id="btnOpenBatch">📋 批次貼上醫囑</button>
-            <button type="button" class="btn btn-sm" id="btnOpenPresets">⚡ 臨床範例</button>
-            <button type="button" class="btn btn-sm hide-mobile" id="btnShareOrder" title="複製目前處方網址連結">🔗 分享</button>
           </div>
         </div>
 
         <div class="list-header">
-          <span id="selectedCountLabel">已選處方醫囑 (0 項)</span>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button type="button" class="btn btn-xs btn-danger-soft hidden" id="btnClearOrder">清空全部</button>
+          <span id="selectedCountLabel">處方醫囑 (0)</span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <button type="button" class="btn btn-xs hide-mobile hidden" id="btnShareOrder" title="複製處方分享連結">🔗</button>
+            <button type="button" class="btn btn-xs btn-danger-soft hidden" id="btnClearOrder">清空</button>
           </div>
         </div>
 
         <div class="pane-scroll" id="orderListContainer"></div>
       </section>
 
-      <!-- RIGHT PANE: DDI ASSESSMENT / MATRIX / LIBRARY -->
-      <main class="pane-right" aria-label="交互作用比對結果">
+      <!-- RIGHT PANE: DDI & RENAL CLINICAL ASSESSMENT -->
+      <main class="pane-right" aria-label="臨床檢核結果">
         <div class="right-top-bar" id="rightTopBar">
           <div class="seg-tabs" role="tablist">
-            <button type="button" class="seg-tab active" data-view="cards" role="tab">交互評估卡片</button>
-            <button type="button" class="seg-tab" data-view="matrix" role="tab">交互矩陣表</button>
-            <button type="button" class="seg-tab" data-view="library" role="tab">規則與品項庫</button>
+            <button type="button" class="seg-tab active" data-view="ddi" role="tab">
+              交互作用 <span class="tab-pill-cnt hidden" id="tabCntDdi">0</span>
+            </button>
+            <button type="button" class="seg-tab" data-view="renal" role="tab">
+              腎功能調整 <span class="tab-pill-cnt renal hidden" id="tabCntRenal">0</span>
+            </button>
+            <button type="button" class="seg-tab" data-view="matrix" role="tab">交互矩陣</button>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            <button type="button" class="btn btn-xs" id="btnToggleExpandAll" title="切換全部卡片展開或精簡檢視">精簡檢視</button>
-            <button type="button" class="btn btn-xs" id="btnLegendRight" title="查看 Micromedex 分級標準">ℹ️ 分級</button>
+            <button type="button" class="btn btn-xs" id="btnToggleExpandAll">精簡檢視</button>
           </div>
         </div>
 
-        <!-- VIEW 1: INTERACTION CARDS -->
-        <div class="pane-scroll" id="viewCards">
-          <div class="kpi-bar" id="kpiBar"></div>
+        <!-- VIEW 1: INTERACTION RESULTS -->
+        <div class="pane-scroll" id="viewDdi">
+          <div class="kpi-bar hidden" id="kpiBar"></div>
 
           <div class="copy-toolbar hidden" id="copyToolbar">
             <div class="copy-toolbar-left">
               <label class="checkbox-label">
                 <input type="checkbox" id="cbSelectAll" class="custom-cb" />
-                <span id="selectedDdiCountLabel">選取複製 (0)</span>
+                <span id="selectedDdiCountLabel">選取 (0)</span>
               </label>
               <select id="copyFormatSelect" class="select-input" aria-label="複製格式">
                 <option value="his">HIS 照會精簡版</option>
-                <option value="full">完整臨床評估版</option>
+                <option value="full">完整評估版</option>
                 <option value="bullet">條列摘要版</option>
               </select>
             </div>
             <div class="copy-toolbar-right">
               <button type="button" class="btn btn-xs" id="btnPreviewCopy">預覽</button>
-              <button type="button" class="btn btn-xs btn-soft" id="btnCopySelected" disabled>📋 複製已選</button>
-              <button type="button" class="btn btn-xs btn-primary" id="btnCopyAll">📋 複製全部</button>
+              <button type="button" class="btn btn-xs btn-soft" id="btnCopySelected" disabled>複製已選</button>
+              <button type="button" class="btn btn-xs btn-primary" id="btnCopyAll">複製全部</button>
             </div>
           </div>
 
@@ -1422,50 +1535,71 @@
           <div id="ddiResultsList"></div>
         </div>
 
-        <!-- VIEW 2: MATRIX -->
-        <div class="pane-scroll hidden" id="viewMatrix">
-          <div id="matrixContent"></div>
+        <!-- VIEW 2: RENAL DOSE ADJUSTMENT CHECKER -->
+        <div class="pane-scroll hidden" id="viewRenal">
+          <div class="renal-filter-bar hidden" id="renalFilterBar">
+            <div class="renal-input-group">
+              <label for="patientRenalInput" style="font-size:12px;font-weight:700;color:var(--text-secondary);white-space:nowrap;">病人腎功能</label>
+              <div class="renal-num-wrap">
+                <input type="number" id="patientRenalInput" class="renal-num-input" min="1" max="150" step="1" placeholder="選填" aria-label="輸入病人 CrCl 或 eGFR 數值" />
+                <span class="renal-unit">mL/min</span>
+              </div>
+              <button type="button" class="btn btn-xs hidden" id="btnClearRenalVal" style="border:none;background:transparent;padding:0 5px;">✕</button>
+            </div>
+            <div class="stage-chips" id="renalStageChips">
+              <button type="button" class="stage-chip active" data-stage="ALL">全部</button>
+              <button type="button" class="stage-chip" data-stage="50_89">50–89</button>
+              <button type="button" class="stage-chip" data-stage="30_49">30–49</button>
+              <button type="button" class="stage-chip" data-stage="15_29">15–29</button>
+              <button type="button" class="stage-chip" data-stage="lt15">&lt;15</button>
+              <button type="button" class="stage-chip" data-stage="hd">HD</button>
+            </div>
+          </div>
+
+          <div class="copy-toolbar hidden" id="renalCopyToolbar">
+            <div class="copy-toolbar-left">
+              <label class="checkbox-label">
+                <input type="checkbox" id="cbRenalSelectAll" class="custom-cb" />
+                <span id="selectedRenalCountLabel">選取 (0)</span>
+              </label>
+              <select id="renalCopyFormatSelect" class="select-input" aria-label="腎調複製格式">
+                <option value="his">HIS 照會精簡版</option>
+                <option value="full">完整分級表</option>
+              </select>
+            </div>
+            <div class="copy-toolbar-right">
+              <button type="button" class="btn btn-xs" id="btnRenalPreviewCopy">預覽</button>
+              <button type="button" class="btn btn-xs btn-renal-soft" id="btnRenalCopySelected" disabled>複製已選</button>
+              <button type="button" class="btn btn-xs btn-primary" id="btnRenalCopyAll">複製全部</button>
+            </div>
+          </div>
+
+          <div id="renalResultsList"></div>
         </div>
 
-        <!-- VIEW 3: RULES & FORMULARY LIBRARY -->
-        <div class="pane-scroll hidden" id="viewLibrary">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-            <div class="seg-tabs">
-              <button type="button" class="seg-tab active" data-lib="rules">交互規則庫 (<span id="libRuleCount">0</span>)</button>
-              <button type="button" class="seg-tab" data-lib="formulary">本院品項庫 (<span id="libDrugCount">0</span>)</button>
-            </div>
-            <div class="search-input-wrap" style="flex:1 1 220px;height:34px;">
-              <span aria-hidden="true" style="color:var(--text-muted);font-size:13px;">🔍</span>
-              <input type="text" id="libSearchInput" class="search-input" placeholder="篩選規則關鍵字、藥品、機轉或本院藥碼..." />
-            </div>
-            <select id="libSevFilter" class="select-input" style="height:34px;">
-              <option value="ALL">全部嚴重度</option>
-              <option value="Contraindicated">Contraindicated 禁忌</option>
-              <option value="Major">Major 重度</option>
-              <option value="Moderate">Moderate 中度</option>
-              <option value="Minor">Minor 輕度</option>
-            </select>
-          </div>
-          <div id="libraryContent"></div>
+        <!-- VIEW 3: INTERACTION MATRIX -->
+        <div class="pane-scroll hidden" id="viewMatrix">
+          <div id="matrixContent"></div>
         </div>
       </main>
     </div>
 
-    <!-- ==================== MOBILE BOTTOM TAB BAR ==================== -->
-    <nav class="mobile-bottom-nav" aria-label="手機版主導覽">
+    <!-- ==================== MOBILE BOTTOM NAV (3 FOCUSED TABS) ==================== -->
+    <nav class="mobile-bottom-nav" aria-label="主導覽">
       <button type="button" class="m-nav-btn active" data-mtab="order">
-        <span style="font-size:16px;line-height:1;">💊</span>
-        <span>開立處方</span>
+        <span style="font-size:15px;line-height:1;">💊</span>
+        <span>處方醫囑</span>
         <span class="m-nav-badge hidden" id="mBadgeOrder">0</span>
       </button>
-      <button type="button" class="m-nav-btn" data-mtab="results">
-        <span style="font-size:16px;line-height:1;">⚠️</span>
-        <span>比對結果</span>
-        <span class="m-nav-badge danger hidden" id="mBadgeResults">0</span>
+      <button type="button" class="m-nav-btn" data-mtab="ddi">
+        <span style="font-size:15px;line-height:1;">⚠️</span>
+        <span>交互作用</span>
+        <span class="m-nav-badge danger hidden" id="mBadgeDdi">0</span>
       </button>
-      <button type="button" class="m-nav-btn" data-mtab="library">
-        <span style="font-size:16px;line-height:1;">📚</span>
-        <span>規則品項</span>
+      <button type="button" class="m-nav-btn" data-mtab="renal">
+        <span style="font-size:15px;line-height:1;">🩺</span>
+        <span>腎功調整</span>
+        <span class="m-nav-badge renal hidden" id="mBadgeRenal">0</span>
       </button>
     </nav>
   </div>
@@ -1474,39 +1608,16 @@
   <div id="modalBatch" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalBatchTitle">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title" id="modalBatchTitle">📋 批次貼上醫囑比對</div>
+        <div class="modal-title" id="modalBatchTitle">批次貼上醫囑</div>
         <button type="button" class="remove-btn" data-close-modal="modalBatch" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
-        <p style="margin:0 0 8px;font-size:12.5px;color:var(--text-secondary);">
-          直接貼上多筆 <strong>本院藥碼</strong>、<strong>健保碼</strong>、<strong>商品名</strong> 或 <strong>學名</strong>（支援換行、逗號、分號或 Tab 分隔，系統會優先比對現役品項）。
-        </p>
-        <textarea id="batchTextarea" class="textarea-box" placeholder="例如：&#10;UWA01&#10;COR03&#10;AB020&#10;Relecox&#10;丹參"></textarea>
+        <textarea id="batchTextarea" class="textarea-box" placeholder="貼上藥碼、健保碼、商品名或學名（支援換行、逗號、分號或 Tab 分隔）"></textarea>
         <div id="batchPreview" class="mt-2"></div>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn btn-sm" id="btnBatchFillSample">填入測試醫囑</button>
         <button type="button" class="btn btn-sm" data-close-modal="modalBatch">取消</button>
-        <button type="button" class="btn btn-sm btn-primary" id="btnBatchApply">解析並加入處方</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: CLINICAL PRESETS ==================== -->
-  <div id="modalPresets" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalPresetsTitle">
-    <div class="modal-box">
-      <div class="modal-head">
-        <div class="modal-title" id="modalPresetsTitle">⚡ 臨床常見交互作用情境範例</div>
-        <button type="button" class="remove-btn" data-close-modal="modalPresets" aria-label="關閉">✕</button>
-      </div>
-      <div class="modal-body">
-        <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-secondary);">
-          以下情境皆採用本院真實現役藥碼組合，點擊即可一鍵載入測試系統比對、分級與複製功能：
-        </p>
-        <div id="presetModalList" class="preset-grid" style="margin-top:0;"></div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-sm" data-close-modal="modalPresets">關閉</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnBatchApply">加入處方</button>
       </div>
     </div>
   </div>
@@ -1515,18 +1626,15 @@
   <div id="modalCopyPreview" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalCopyTitle">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title" id="modalCopyTitle">📝 預覽與微調藥師評估文字</div>
+        <div class="modal-title" id="modalCopyTitle">預覽複製內容</div>
         <button type="button" class="remove-btn" data-close-modal="modalCopyPreview" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
-        <p style="margin:0 0 8px;font-size:12.5px;color:var(--text-secondary);">
-          可直接於下方微調文字內容後一鍵複製，貼入 HIS 藥師照會紀錄、處方評估或跨團隊溝通備忘錄：
-        </p>
         <textarea id="copyPreviewTextarea" class="textarea-box" style="min-height:220px;font-family:var(--font-sans);"></textarea>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-sm" data-close-modal="modalCopyPreview">關閉</button>
-        <button type="button" class="btn btn-sm btn-primary" id="btnCopyFromPreview">📋 複製此段文字</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnCopyFromPreview">複製文字</button>
       </div>
     </div>
   </div>
@@ -1535,102 +1643,60 @@
   <div id="modalLegend" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalLegendTitle">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title" id="modalLegendTitle">ℹ️ Micromedex 嚴重度與證據等級分級標準</div>
+        <div class="modal-title" id="modalLegendTitle">Micromedex 分級對照</div>
         <button type="button" class="remove-btn" data-close-modal="modalLegend" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
-        <div class="detail-label" style="margin-bottom:6px;">嚴重度分級 (Severity)</div>
+        <div class="detail-label" style="margin-bottom:5px;">嚴重度 (Severity)</div>
         <div class="table-card" style="margin-bottom:12px;">
           <table class="clinical-table">
             <tbody>
-              <tr>
-                <td style="width:140px;"><span class="sev-badge Contraindicated">禁忌 Contraindicated</span></td>
-                <td>兩藥絕對禁止併用（或須強制洗脫期／停用其中之一），可能立即導致致命性毒性或治療完全失敗。</td>
-              </tr>
-              <tr>
-                <td><span class="sev-badge Major">重度 Major</span></td>
-                <td>可能危及生命或需醫療介入以預防／減輕嚴重不良反應；建議更換替代藥或嚴密調量與監測。</td>
-              </tr>
-              <tr>
-                <td><span class="sev-badge Moderate">中度 Moderate</span></td>
-                <td>可能導致病況惡化或須調整治療計畫（如錯開服藥時間、調降劑量、追蹤檢驗值）。</td>
-              </tr>
-              <tr>
-                <td><span class="sev-badge Minor">輕度 Minor</span></td>
-                <td>臨床影響較有限，通常無須大幅更動處方，視劑量與療程留意潛在症狀即可。</td>
-              </tr>
-              <tr>
-                <td><span class="sev-badge Duplicate">重複成分 Duplicate</span></td>
-                <td>處方中含有相同主成分（含複方隱藏重複，如 Traceton + Depyretin 均含 Acetaminophen）。</td>
-              </tr>
+              <tr><td style="width:136px;"><span class="sev-badge Contraindicated">禁忌</span></td><td>禁止併用，可能造成致命毒性或療效喪失。</td></tr>
+              <tr><td><span class="sev-badge Major">重度 Major</span></td><td>可能危及生命或須醫療介入減輕風險。</td></tr>
+              <tr><td><span class="sev-badge Moderate">中度 Moderate</span></td><td>可能惡化病況，須調整劑量、錯開時間或監測。</td></tr>
+              <tr><td><span class="sev-badge Minor">輕度 Minor</span></td><td>臨床影響較小，視劑量療程留意即可。</td></tr>
+              <tr><td><span class="sev-badge Duplicate">重複成分</span></td><td>複方或單方含相同主成分，須防超量。</td></tr>
             </tbody>
           </table>
         </div>
-
-        <div class="detail-label" style="margin-bottom:6px;">證據等級 (Documentation / Evidence)</div>
-        <div class="table-card" style="margin-bottom:12px;">
+        <div class="detail-label" style="margin-bottom:5px;">證據等級 (Documentation)</div>
+        <div class="table-card">
           <table class="clinical-table">
             <tbody>
-              <tr>
-                <td style="width:140px;"><span class="ev-badge ev-Excellent">Excellent 極佳</span></td>
-                <td>具嚴謹對照臨床試驗明確證實交互作用存在。</td>
-              </tr>
-              <tr>
-                <td><span class="ev-badge ev-Good">Good 良好</span></td>
-                <td>現有證據強烈支持交互作用存在，但缺乏大型隨機對照試驗。</td>
-              </tr>
-              <tr>
-                <td><span class="ev-badge">Fair 尚可</span></td>
-                <td>證據有限或源自個案報告／藥理機轉推測，臨床仍須審慎評估。</td>
-              </tr>
+              <tr><td style="width:136px;"><span class="ev-badge ev-Excellent">Excellent 極佳</span></td><td>對照臨床試驗明確證實。</td></tr>
+              <tr><td><span class="ev-badge ev-Good">Good 良好</span></td><td>強烈臨床證據支持。</td></tr>
+              <tr><td><span class="ev-badge">Fair 尚可</span></td><td>個案報告或藥理機轉推測，仍須審慎評估。</td></tr>
             </tbody>
           </table>
-        </div>
-
-        <div class="detail-label" style="margin-bottom:6px;">發作時間 (Onset)</div>
-        <div style="font-size:12.5px;color:var(--text-secondary);">
-          <strong>Rapid (快速)</strong>：給藥後 24 小時內即可能出現臨床效應，需立即處置。<br />
-          <strong>Delayed (延遲)</strong>：通常於併用數日至數週後顯現（如酵素誘導/抑制、Warfarin INR、血鉀/腎功能變化）。
         </div>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn btn-sm btn-primary" data-close-modal="modalLegend">了解</button>
+        <button type="button" class="btn btn-sm btn-primary" data-close-modal="modalLegend">關閉</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: GOOGLE SHEET DB & SYNC ==================== -->
+  <!-- ==================== MODAL: GOOGLE SHEET SYNC ==================== -->
   <div id="modalSync" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalSyncTitle">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title" id="modalSyncTitle">☁️ Google Sheet 後端資料庫與同步設定</div>
+        <div class="modal-title" id="modalSyncTitle">Google Sheet 資料庫同步</div>
         <button type="button" class="remove-btn" data-close-modal="modalSync" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
-        <div style="padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-subtle);margin-bottom:12px;">
-          <div class="flex-between">
-            <span style="font-weight:700;font-size:13px;">目前資料來源狀態</span>
-            <span id="syncStatusBadge" class="badge badge-ing">內建離線完整庫</span>
-          </div>
-          <div id="syncStatsLine" style="font-size:12px;color:var(--text-secondary);margin-top:5px;"></div>
+        <div class="flex-between" style="padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg-subtle);margin-bottom:10px;">
+          <span style="font-weight:700;font-size:12.5px;" id="syncStatsLine">載入中...</span>
+          <span id="syncStatusBadge" class="badge badge-ing">離線內建庫</span>
         </div>
-
-        <div style="margin-bottom:10px;">
-          <label for="sheetIdInput" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Google Spreadsheet ID</label>
-          <input type="text" id="sheetIdInput" class="text-input mono" />
+        <label for="sheetIdInput" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--text-secondary);">Spreadsheet ID</label>
+        <input type="text" id="sheetIdInput" class="text-input mono" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-sm btn-primary" id="btnSyncNow">立即同步</button>
+          <a id="sheetOpenLink" href="#" target="_blank" rel="noopener" class="btn btn-sm" style="text-decoration:none;">開啟試算表</a>
         </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-          <button type="button" class="btn btn-sm btn-primary" id="btnSyncNow">🔄 立即從 Google Sheet 同步</button>
-          <a id="sheetOpenLink" href="#" target="_blank" rel="noopener" class="btn btn-sm" style="text-decoration:none;">📊 開啟 Google Sheet 編輯</a>
-        </div>
-
-        <div style="padding:10px 12px;border-radius:8px;border:1px solid var(--brand-border);background:var(--brand-soft);font-size:12px;color:var(--text-secondary);line-height:1.55;">
-          <strong style="color:var(--brand);">如何啟用雲端即時同步：</strong><br />
-          1. 本系統已預先建置專屬 Google Sheet（包含 <code>交互作用規則庫</code>、<code>本院現役品項表</code>、<code>成分分類對照表</code>、<code>系統設定與版本</code> 四個分頁）。<br />
-          2. 若需跨裝置／多藥師即時同步更新，請開啟該 Google Sheet → 右上角「共用」→ 設為「<strong>知道連結的任何人皆可檢視</strong>」，之後於網頁點「立即同步」即可即時抓回最新修訂的規則與品項。<br />
-          3. 即使未公開共用或處於院內離線環境，系統仍內建完整 1,387 現役品項（含 5,614 歷史品項）與 177 條 Micromedex 規則，可立即無縫使用。
-        </div>
+        <p style="font-size:11.5px;color:var(--text-muted);margin:10px 0 0;">
+          若試算表已設為「知道連結的任何人皆可檢視」，點選「立即同步」即可即時載入最新規則與品項。
+        </p>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-sm" data-close-modal="modalSync">關閉</button>
@@ -1650,7 +1716,7 @@
       'use strict';
 
       // =========================================================================
-      // 1. Google Sheet Configuration & Clinical Constants
+      // 1. Google Sheet Config & Clinical Labels
       // =========================================================================
       const DEFAULT_SHEET_CONFIG = {
         sheetId: '1fJljVzv50TYyGkFrpDHQcI10soR3nn_CvfXHOLNgv_E',
@@ -1658,18 +1724,12 @@
           meta: '0',
           rules: '244868625',
           active: '1132673221',
-          ingredients: '1430471811'
+          ingredients: '1430471811',
+          renal: '854451865'
         }
       };
 
-      const SEV_ORDER = {
-        Contraindicated: 1,
-        Major: 2,
-        Duplicate: 3,
-        Moderate: 4,
-        Minor: 5
-      };
-
+      const SEV_ORDER = { Contraindicated: 1, Major: 2, Duplicate: 3, Moderate: 4, Minor: 5 };
       const SEV_ZH = {
         Contraindicated: '禁忌 Contraindicated',
         Major: '重度 Major',
@@ -1677,96 +1737,57 @@
         Minor: '輕度 Minor',
         Duplicate: '重複成分 Duplicate'
       };
-
-      const EV_ZH = {
-        Excellent: 'Excellent (極佳)',
-        Good: 'Good (良好)',
-        Fair: 'Fair (尚可)'
-      };
-
-      const ONSET_ZH = {
-        Rapid: 'Rapid (快速)',
-        Delayed: 'Delayed (延遲)',
-        'Not Specified': '未特定'
-      };
-
-      const CLINICAL_PRESETS = [
-        {
-          id: 'af_infection',
-          title: '心房顫動 + 感染止痛 + 丹參',
-          desc: 'Warfarin + Amiodarone + Baktar + Relecox + 丹參（多重出血與 INR 飆升警訊）',
-          codes: ['UWA01', 'COR03', 'AB020', 'REL08', 'HE111']
-        },
-        {
-          id: 'paxlovid_review',
-          title: 'Paxlovid 門診處方審查',
-          desc: 'Paxlovid + Vytorin + Xarelto + Norvasc + Eurodin（多重禁忌與減量處置）',
-          codes: ['PAX01', 'AV530', 'XAR01', 'AA360', 'AE350']
-        },
-        {
-          id: 'triple_whammy',
-          title: '三重腎擊 + 隱藏重複成分',
-          desc: 'Diovan + Rosis + Meitifen + Jardiance DUO + Glucophage（Triple Whammy & 雙重 Metformin）',
-          codes: ['DIO01', 'ROS02', 'MEI01', 'JAR02', 'GLU07']
-        },
-        {
-          id: 'psych_pain',
-          title: '身心科 + 止痛多重用藥',
-          desc: 'Citao-S + Traceton + Depyretin + Eurodin + Lilitin（呼吸抑制、血清素與重複 Acetaminophen）',
-          codes: ['CIT01', 'TRA01', 'AA020', 'AE350', 'AL800']
-        },
-        {
-          id: 'tcm_western',
-          title: '中西藥併用風險評估',
-          desc: 'Cofarin + 丹參 + 壽美降脂一號(紅麴) + Atorva + Lanoxin + 小建中湯(甘草)',
-          codes: ['COF01', 'HE111', 'HQ320', 'ATO02', 'LAN03', 'HN031']
-        },
-        {
-          id: 'icu_ward',
-          title: '住院急重症針劑審查',
-          desc: 'Depakine + Meroxin + U-Vanco + Tazocin + Cefin + Oliclinomel（癲癇失控、AKI、鈣沉澱）',
-          codes: ['DEP04', 'MER06', 'UVA01', 'TAZ01', 'CEF08', 'AO320']
-        }
-      ];
+      const EV_ZH = { Excellent: 'Excellent 極佳', Good: 'Good 良好', Fair: 'Fair 尚可' };
+      const ONSET_ZH = { Rapid: 'Rapid 快速', Delayed: 'Delayed 延遲', 'Not Specified': '未特定' };
 
       // =========================================================================
       // 2. Application State
       // =========================================================================
       const state = {
         sheetId: DEFAULT_SHEET_CONFIG.sheetId,
-        syncSource: 'offline', // 'offline' | 'cloud'
+        syncSource: 'offline',
         lastSyncAt: null,
         meta: {},
         ingNames: {},
         rules: [],
+        renalRules: [],
+        renalRuleById: new Map(),
         activeItems: [],
         inactiveItems: [],
         itemByCode: new Map(),
-        // User Session
+
         orderCodes: [],
-        searchScope: 'active', // 'active' | 'western' | 'tcm' | 'all'
-        rightView: 'cards', // 'cards' | 'matrix' | 'library'
-        mobileTab: 'order', // 'order' | 'results' | 'library'
+        searchScope: 'active',
+        rightView: 'ddi',   // 'ddi' | 'renal' | 'matrix'
+        mobileTab: 'order', // 'order' | 'ddi' | 'renal'
         sevFilter: 'ALL',
-        selectedResultIds: new Set(),
+
+        // DDI Selection & Collapse
+        selectedDdiIds: new Set(),
         copyFormat: 'his',
-        compactCards: false,
-        collapsedIds: new Set(),
-        // Library tab
-        libMode: 'rules', // 'rules' | 'formulary'
-        libQuery: '',
-        libSev: 'ALL',
-        // Derived
+        compactDdi: false,
+        collapsedDdiIds: new Set(),
+
+        // Renal Filter, Selection & Collapse
+        patientRenalVal: '',   // numeric string or ''
+        renalStage: 'ALL',     // 'ALL' | '50_89' | '30_49' | '15_29' | 'lt15' | 'hd'
+        selectedRenalIds: new Set(),
+        renalCopyFormat: 'his',
+        compactRenal: false,
+        collapsedRenalIds: new Set(),
+
+        // Derived Results
         ddiResults: [],
-        dupResults: [],
         syndromes: [],
-        // Dropdown keyboard index
+        renalMatches: [],      // [{ id, rule, items: [...] }]
+        renalSafeCount: 0,
+
         searchMatches: [],
         searchHighlightIdx: -1
       };
 
       // =========================================================================
-      // 3. Data Hydrator & Google Sheets Live Sync (CSV + JSONP Fallback)
+      // 3. Data Hydration & Google Sheets Sync
       // =========================================================================
       function unpackCompactItem(arr) {
         const statusCode = arr[6] || '';
@@ -1774,6 +1795,7 @@
         const ingStr = arr[9] || '';
         const clsStr = arr[10] || '';
         const flgStr = arr[11] || '';
+        const renStr = arr[12] || '';
         return {
           code: arr[0] || '',
           nhi_code: arr[1] || '',
@@ -1788,14 +1810,41 @@
           ingredients: ingStr ? ingStr.split(';').filter(Boolean) : [],
           classes: clsStr ? clsStr.split(';').filter(Boolean) : [],
           flags: flgStr ? flgStr.split(';').filter(Boolean) : [],
+          renal_ids: renStr ? renStr.split(';').filter(Boolean) : [],
           _haystack: `${arr[0]} ${arr[1]} ${arr[2]} ${arr[3]} ${arr[4]} ${ingStr}`.toLowerCase()
         };
+      }
+
+      function compileRenalRules(list) {
+        state.renalRules = (list || []).map(r => {
+          let compiled = null;
+          try { compiled = new RegExp(r.match_re, 'i'); } catch (e) {}
+          return Object.assign({}, r, { _regex: compiled });
+        });
+        state.renalRuleById.clear();
+        for (const r of state.renalRules) state.renalRuleById.set(r.renal_id, r);
+      }
+
+      function retagRenalOnItems(items) {
+        for (const it of items) {
+          if (it.category === '中藥品項' || it.route === 'topical_local' || it.route === 'fluid_or_external') {
+            it.renal_ids = [];
+            continue;
+          }
+          const hay = `${it.brand} ${it.generic} ${it.mdp_name}`;
+          const matched = [];
+          for (const rr of state.renalRules) {
+            if (rr._regex && rr._regex.test(hay)) matched.push(rr.renal_id);
+          }
+          it.renal_ids = matched;
+        }
       }
 
       function hydrateFromBundle(bundle) {
         state.meta = bundle.meta || {};
         state.ingNames = bundle.ingNames || {};
         state.rules = Array.isArray(bundle.rules) ? bundle.rules : [];
+        compileRenalRules(bundle.renalRules || []);
         state.activeItems = (bundle.active || []).map(unpackCompactItem);
         state.inactiveItems = (bundle.inactive || []).map(unpackCompactItem);
         rebuildItemIndex();
@@ -1803,25 +1852,20 @@
 
       function rebuildItemIndex() {
         state.itemByCode.clear();
-        // Put inactive first so active overrides if duplicate code ever existed
         for (const it of state.inactiveItems) state.itemByCode.set(it.code.toUpperCase(), it);
         for (const it of state.activeItems) state.itemByCode.set(it.code.toUpperCase(), it);
       }
 
       function parseCSV(text) {
         const rows = [];
-        let row = [];
-        let field = '';
-        let inQuotes = false;
+        let row = [], field = '', inQuotes = false;
         for (let i = 0; i < text.length; i++) {
           const ch = text[i];
           if (inQuotes) {
             if (ch === '"') {
               if (text[i + 1] === '"') { field += '"'; i++; }
               else inQuotes = false;
-            } else {
-              field += ch;
-            }
+            } else field += ch;
           } else {
             if (ch === '"') inQuotes = true;
             else if (ch === ',') { row.push(field); field = ''; }
@@ -1837,9 +1881,7 @@
         for (let r = 1; r < rows.length; r++) {
           if (rows[r].length === 1 && rows[r][0].trim() === '') continue;
           const obj = {};
-          for (let c = 0; c < headers.length; c++) {
-            obj[headers[c]] = (rows[r][c] || '').trim();
-          }
+          for (let c = 0; c < headers.length; c++) obj[headers[c]] = (rows[r][c] || '').trim();
           out.push(obj);
         }
         return out;
@@ -1848,23 +1890,15 @@
       function fetchSheetTabJSONP(sheetId, gid) {
         return new Promise((resolve, reject) => {
           const cbName = '__gvizCb_' + Math.random().toString(36).slice(2);
-          const timeout = setTimeout(() => {
-            cleanup();
-            reject(new Error('JSONP timeout'));
-          }, 9000);
-
+          const timeout = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 9000);
           function cleanup() {
             clearTimeout(timeout);
             try { delete window[cbName]; } catch (e) {}
             if (script.parentNode) script.parentNode.removeChild(script);
           }
-
           window[cbName] = function (resp) {
             cleanup();
-            if (!resp || resp.status === 'error' || !resp.table) {
-              reject(new Error('Sheet not publicly readable'));
-              return;
-            }
+            if (!resp || resp.status === 'error' || !resp.table) { reject(new Error('private')); return; }
             const cols = resp.table.cols.map(c => (c.label || c.id || '').trim());
             const rows = (resp.table.rows || []).map(r => {
               const obj = {};
@@ -1876,10 +1910,9 @@
             });
             resolve(rows);
           };
-
           const script = document.createElement('script');
           script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=responseHandler:${cbName}&gid=${encodeURIComponent(gid)}`;
-          script.onerror = () => { cleanup(); reject(new Error('Network error')); };
+          script.onerror = () => { cleanup(); reject(new Error('net')); };
           document.head.appendChild(script);
         });
       }
@@ -1890,9 +1923,7 @@
           const res = await fetch(csvUrl, { cache: 'no-store' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const txt = await res.text();
-          if (txt.trim().startsWith('<!DOCTYPE') || txt.includes('accounts.google.com')) {
-            throw new Error('Private sheet');
-          }
+          if (txt.trim().startsWith('<!DOCTYPE') || txt.includes('accounts.google.com')) throw new Error('private');
           return parseCSV(txt);
         } catch (err) {
           return await fetchSheetTabJSONP(sheetId, gid);
@@ -1903,23 +1934,27 @@
         const dot = document.getElementById('syncDot');
         const label = document.getElementById('syncLabel');
         dot.className = 'status-dot syncing';
-        label.textContent = '同步中...';
+        label.textContent = '同步中';
         try {
-          const [rulesRows, activeRows, ingRows] = await Promise.all([
+          const [rulesRows, activeRows, ingRows, renalRows] = await Promise.all([
             fetchSheetTab(state.sheetId, DEFAULT_SHEET_CONFIG.gids.rules),
             fetchSheetTab(state.sheetId, DEFAULT_SHEET_CONFIG.gids.active),
-            fetchSheetTab(state.sheetId, DEFAULT_SHEET_CONFIG.gids.ingredients)
+            fetchSheetTab(state.sheetId, DEFAULT_SHEET_CONFIG.gids.ingredients),
+            fetchSheetTab(state.sheetId, DEFAULT_SHEET_CONFIG.gids.renal).catch(() => [])
           ]);
 
-          if (rulesRows.length > 0 && rulesRows[0].rule_id) {
-            state.rules = rulesRows;
-          }
+          if (rulesRows.length > 0 && rulesRows[0].rule_id) state.rules = rulesRows;
+          if (renalRows.length > 0 && renalRows[0].renal_id) compileRenalRules(renalRows);
           if (activeRows.length > 0 && activeRows[0].code) {
             state.activeItems = activeRows.map(r => unpackCompactItem([
               r.code, r.nhi_code, r.brand, r.mdp_name, r.generic, r.unit,
-              r.status_code, r.category, r.route, r.ingredients, r.classes, r.flags
+              r.status_code, r.category, r.route, r.ingredients, r.classes, r.flags, ''
             ]));
+            retagRenalOnItems(state.activeItems);
             rebuildItemIndex();
+          } else if (renalRows.length > 0) {
+            retagRenalOnItems(state.activeItems);
+            retagRenalOnItems(state.inactiveItems);
           }
           if (ingRows.length > 0 && ingRows[0].ingredient_id) {
             for (const r of ingRows) {
@@ -1933,21 +1968,18 @@
           label.textContent = '雲端同步';
           updateSyncModalUI();
           evaluateOrder();
-          renderLibrary();
-          if (!silent) showToast(`✓ 已從 Google Sheet 同步 ${state.activeItems.length} 筆現役品項與 ${state.rules.length} 條規則`);
+          if (!silent) showToast(`已同步雲端資料庫（${state.rules.length} 條交互 · ${state.renalRules.length} 條腎調）`);
         } catch (e) {
           state.syncSource = 'offline';
           dot.className = 'status-dot offline';
-          label.textContent = '內建庫';
+          label.textContent = '離線庫';
           updateSyncModalUI();
-          if (!silent) {
-            showToast('目前 Google Sheet 尚未開放連結檢視，已維持使用內建完整資料庫');
-          }
+          if (!silent) showToast('試算表尚未開放檢視，維持使用離線完整庫');
         }
       }
 
       // =========================================================================
-      // 4. Clinical DDI & Duplicate Therapy Matching Engine
+      // 4. Clinical DDI + Renal Dose Adjustment Engine
       // =========================================================================
       function itemMatchesExpr(item, expr) {
         if (!expr) return false;
@@ -1956,8 +1988,7 @@
           const tok = tokens[i].trim();
           if (!tok) continue;
           if (tok.startsWith('@')) {
-            const cls = tok.slice(1);
-            if (item.classes.includes(cls)) return true;
+            if (item.classes.includes(tok.slice(1))) return true;
           } else {
             if (item.ingredients.includes(tok)) return true;
           }
@@ -1965,59 +1996,59 @@
         return false;
       }
 
+      function resolveActiveRenalStage() {
+        if (state.renalStage !== 'ALL') return state.renalStage;
+        const v = parseFloat(state.patientRenalVal);
+        if (isNaN(v) || v <= 0) return 'ALL';
+        if (v >= 50) return '50_89';
+        if (v >= 30) return '30_49';
+        if (v >= 15) return '15_29';
+        return 'lt15';
+      }
+
       function evaluateOrder() {
         const items = state.orderCodes
           .map(code => state.itemByCode.get(code.toUpperCase()))
           .filter(Boolean);
 
+        // --- A. Pairwise DDI & Duplicate Evaluation ---
         const ddiList = [];
         const dupList = [];
         const seenPairRule = new Set();
 
-        // 1. Pairwise DDI evaluation
         for (let i = 0; i < items.length; i++) {
           for (let j = i + 1; j < items.length; j++) {
             const a = items[i];
             const b = items[j];
             if (a.route === 'topical_local' || b.route === 'topical_local') continue;
 
-            // Duplicate active ingredient detection (including hidden combo drugs!)
             const sharedIngs = a.ingredients.filter(ing => b.ingredients.includes(ing));
             for (const ing of sharedIngs) {
-              // Skip generic polyvalent_cation unless same exact agent, still useful to warn if dual calcium/antacid
-              const dupId = `DUP-${ing}-${a.code}-${b.code}`;
               const ingDisplay = state.ingNames[ing] || ing;
               dupList.push({
-                id: dupId,
+                id: `DUP-${ing}-${a.code}-${b.code}`,
                 rule_id: 'DUP-ING',
                 severity: 'Duplicate',
                 evidence: 'Excellent',
                 onset: 'Rapid',
-                category: '重複成分 / 複方檢核',
+                category: '重複成分',
                 drugA: a,
                 drugB: b,
-                summary_zh: `重複成分警訊：兩項醫囑皆含有相同有效成分【${ingDisplay}】，請確認是否為複方隱藏重複或換藥未停舊藥！`,
-                mechanism_zh: `藥品 A (${a.code} ${a.brand}) 與藥品 B (${b.code} ${b.brand}) 經成分拆解均含「${ingDisplay}」，同時服用將導致超量累積毒性（如 Acetaminophen 肝毒性、Metformin 乳酸中毒、Statin 肌毒性或抗凝血出血）。`,
-                management_zh: '請核對處方總日劑量是否超標，並向開方醫師確認是否為複方成分重疊或重複開立；通常應保留單一品項並停用重複藥品。',
-                monitoring_zh: '核對各成分每日總劑量上限及相關器官功能。',
-                reference: '本院處方成分拆解檢核 / ISMP 安全用藥'
+                summary_zh: `兩項醫囑皆含相同有效成分【${ingDisplay}】，請確認是否複方重疊或換藥未停舊藥。`,
+                mechanism_zh: `${a.code} (${a.brand}) 與 ${b.code} (${b.brand}) 均含「${ingDisplay}」，同時服用易致超量累積毒性。`,
+                management_zh: '核對該成分每日總劑量上限並向醫師確認，通常保留單一品項即可。',
+                monitoring_zh: '核對每日總劑量及相關肝腎／器官指標。',
+                reference: '本院成分拆解檢核 / ISMP'
               });
             }
 
-            // Evaluate all Micromedex DDI rules
             for (let r = 0; r < state.rules.length; r++) {
               const rule = state.rules[r];
-              const matchForward = itemMatchesExpr(a, rule.drug_a) && itemMatchesExpr(b, rule.drug_b);
-              const matchReverse = !matchForward && itemMatchesExpr(b, rule.drug_a) && itemMatchesExpr(a, rule.drug_b);
-              if (!matchForward && !matchReverse) continue;
+              const mFwd = itemMatchesExpr(a, rule.drug_a) && itemMatchesExpr(b, rule.drug_b);
+              const mRev = !mFwd && itemMatchesExpr(b, rule.drug_a) && itemMatchesExpr(a, rule.drug_b);
+              if (!mFwd && !mRev) continue;
+              if (rule.drug_a === rule.drug_b && sharedIngs.length > 0 && a.ingredients.length === 1 && b.ingredients.length === 1) continue;
 
-              // For symmetric class rules (e.g. @qt_known + @qt_known or @anticoagulant + @anticoagulant),
-              // skip if the exact same single ingredient already triggered a duplicate alert (unless distinct drugs).
-              if (rule.drug_a === rule.drug_b && sharedIngs.length > 0 && a.ingredients.length === 1 && b.ingredients.length === 1) {
-                continue;
-              }
-
-              // Avoid generic DDI-106/DDI-107 or DDI-167 firing redundantly when a more specific rule already covers the exact same pair with higher/equal severity
               const pairKey = `${a.code}|${b.code}|${rule.rule_id}`;
               if (seenPairRule.has(pairKey)) continue;
               seenPairRule.add(pairKey);
@@ -2029,10 +2060,8 @@
                 evidence: rule.evidence,
                 onset: rule.onset,
                 category: rule.category,
-                drugA: matchForward ? a : b,
-                drugB: matchForward ? b : a,
-                drug_a_label: rule.drug_a_label,
-                drug_b_label: rule.drug_b_label,
+                drugA: mFwd ? a : b,
+                drugB: mFwd ? b : a,
                 summary_zh: rule.summary_zh,
                 mechanism_zh: rule.mechanism_zh,
                 management_zh: rule.management_zh,
@@ -2043,84 +2072,105 @@
           }
         }
 
-        // Deduplicate overly broad fallback rules (DDI-106, DDI-107, DDI-167) if the EXACT same drug pair already has a specific Contraindicated/Major rule
         const pairHasSpecific = new Set();
+        const pairHasContra = new Set();
         const broadRuleIds = new Set(['DDI-106', 'DDI-107', 'DDI-167']);
         for (const res of ddiList) {
+          const pk = [res.drugA.code, res.drugB.code].sort().join('|');
           if (!broadRuleIds.has(res.rule_id) && (res.severity === 'Contraindicated' || res.severity === 'Major')) {
-            const pk = [res.drugA.code, res.drugB.code].sort().join('|');
             pairHasSpecific.add(pk);
+          }
+          if (res.severity === 'Contraindicated') {
+            pairHasContra.add(pk);
           }
         }
         const filteredDdi = ddiList.filter(res => {
-          if (!broadRuleIds.has(res.rule_id)) return true;
           const pk = [res.drugA.code, res.drugB.code].sort().join('|');
-          return !pairHasSpecific.has(pk);
+          if (broadRuleIds.has(res.rule_id) && pairHasSpecific.has(pk)) return false;
+          if (res.rule_id === 'DDI-045' && pairHasContra.has(pk)) return false;
+          return true;
         });
 
-        // Combine & sort by Micromedex severity priority
-        const combined = [...filteredDdi, ...dupList].sort((x, y) => {
-          const sx = SEV_ORDER[x.severity] || 99;
-          const sy = SEV_ORDER[y.severity] || 99;
-          if (sx !== sy) return sx - sy;
-          return x.rule_id.localeCompare(y.rule_id);
+        state.ddiResults = [...filteredDdi, ...dupList].sort((x, y) => {
+          const d = (SEV_ORDER[x.severity] || 99) - (SEV_ORDER[y.severity] || 99);
+          return d !== 0 ? d : x.rule_id.localeCompare(y.rule_id);
         });
 
-        state.ddiResults = combined;
-        state.dupResults = dupList;
-
-        // 2. Multi-drug clinical syndrome detection (Triple Whammy, QT Burden, Serotonergic Burden)
+        // Multi-drug clinical syndromes
         const syndromes = [];
-        const raasItems = items.filter(it => it.classes.includes('raas'));
-        const diureticItems = items.filter(it => it.classes.includes('loop_diuretic') || it.classes.includes('thiazide'));
-        const nsaidItems = items.filter(it => it.classes.includes('nsaid'));
-        if (raasItems.length && diureticItems.length && nsaidItems.length) {
+        const raas = items.filter(it => it.classes.includes('raas'));
+        const diur = items.filter(it => it.classes.includes('loop_diuretic') || it.classes.includes('thiazide'));
+        const nsaid = items.filter(it => it.classes.includes('nsaid'));
+        if (raas.length && diur.length && nsaid.length) {
           syndromes.push({
-            type: 'danger',
-            title: '⚠️ Triple Whammy（三重腎擊）高風險組合偵測',
-            desc: `處方同時包含 RAAS 抑制劑（${raasItems.map(x => x.code).join('/')}）＋ 利尿劑（${diureticItems.map(x => x.code).join('/')}）＋ NSAID（${nsaidItems.map(x => x.code).join('/')}），急性腎損傷 (AKI) 風險上升逾 30%，強烈建議停用 NSAID 改用 Acetaminophen 並追蹤 SCr/K+！`
+            title: '⚠️ Triple Whammy（三重腎擊）高風險組合',
+            desc: `同時含 RAAS（${raas.map(x => x.code).join('/')}）＋利尿劑（${diur.map(x => x.code).join('/')}）＋NSAID（${nsaid.map(x => x.code).join('/')}），急性腎損傷風險顯著升高，建議停用 NSAID 並追蹤 SCr/K+。`
           });
         }
-
-        const qtItems = items.filter(it => it.classes.includes('qt_known'));
-        if (qtItems.length >= 3) {
+        const qt = items.filter(it => it.classes.includes('qt_known'));
+        if (qt.length >= 3) {
           syndromes.push({
-            type: 'danger',
-            title: `⚠️ 多重 QT 延長藥品負荷（共 ${qtItems.length} 項已知延長 QT 藥品）`,
-            desc: `包含：${qtItems.map(x => `${x.code} ${x.brand}`).join('、')}。請務必評估心電圖 QTc 與血鉀/血鎂並優先替換非 QT 延長藥品。`
+            title: `⚠️ 多重 QT 延長負荷（${qt.length} 項）`,
+            desc: `${qt.map(x => `${x.code} ${x.brand}`).join('、')} — 建議追蹤 ECG QTc 及血鉀／血鎂。`
           });
         }
-
-        const seroItems = items.filter(it => it.classes.includes('serotonergic'));
-        if (seroItems.length >= 3) {
+        const sero = items.filter(it => it.classes.includes('serotonergic'));
+        if (sero.length >= 3) {
           syndromes.push({
-            type: 'danger',
-            title: `⚠️ 多重血清素活性藥品負荷（共 ${seroItems.length} 項）`,
-            desc: `包含：${seroItems.map(x => `${x.code} ${x.brand}`).join('、')}。併用三種以上血清素藥品顯著增加血清素症候群風險，請留意發抖、發汗、躁動與反射亢進。`
+            title: `⚠️ 多重血清素活性負荷（${sero.length} 項）`,
+            desc: `${sero.map(x => `${x.code} ${x.brand}`).join('、')} — 留意血清素症候群徵象。`
           });
         }
-
-        const bleedItems = items.filter(it => it.classes.includes('anticoagulant') || it.classes.includes('antiplatelet') || it.classes.includes('nsaid') || it.classes.includes('tcm_blood_moving'));
-        if (bleedItems.length >= 3) {
+        const bleed = items.filter(it => it.classes.includes('anticoagulant') || it.classes.includes('antiplatelet') || it.classes.includes('nsaid') || it.classes.includes('tcm_blood_moving'));
+        if (bleed.length >= 3) {
           syndromes.push({
-            type: 'danger',
-            title: `⚠️ 多重出血風險藥品疊加（共 ${bleedItems.length} 項）`,
-            desc: `包含：${bleedItems.map(x => `${x.code} ${x.brand}`).join('、')}。建議檢視各藥適應症必要性、停用非必要 NSAID/活血中藥並評估加上 PPI 保護胃黏膜。`
+            title: `⚠️ 多重出血風險疊加（${bleed.length} 項）`,
+            desc: `${bleed.map(x => `${x.code} ${x.brand}`).join('、')} — 建議評估減併並考量 PPI 護胃。`
           });
         }
-
         state.syndromes = syndromes;
 
-        // Clean up selectedResultIds for removed interactions
-        const validIds = new Set(combined.map(r => r.id));
-        for (const sid of Array.from(state.selectedResultIds)) {
-          if (!validIds.has(sid)) state.selectedResultIds.delete(sid);
+        // --- B. Renal Dose Adjustment Evaluation ---
+        const renalGroupMap = new Map();
+        let safeCount = 0;
+        for (const it of items) {
+          if (!it.renal_ids || !it.renal_ids.length) {
+            safeCount++;
+            continue;
+          }
+          for (const rid of it.renal_ids) {
+            const rule = state.renalRuleById.get(rid);
+            if (!rule) continue;
+            if (!renalGroupMap.has(rid)) {
+              renalGroupMap.set(rid, { id: rid, rule, items: [] });
+            }
+            renalGroupMap.get(rid).items.push(it);
+          }
         }
+        state.renalMatches = Array.from(renalGroupMap.values()).sort((a, b) => {
+          const ra = a.rule.risk_level === 'High' ? 0 : 1;
+          const rb = b.rule.risk_level === 'High' ? 0 : 1;
+          if (ra !== rb) return ra - rb;
+          return a.id.localeCompare(b.id);
+        });
+        state.renalSafeCount = safeCount;
 
-        // Default compact mode on mobile when there are >= 3 results to minimize scrolling!
-        if (window.innerWidth < 1024 && combined.length >= 3 && !state._userToggledExpand) {
-          state.compactCards = true;
-          state.collapsedIds = new Set(combined.slice(1).map(r => r.id)); // keep #1 highest risk expanded!
+        // Prune stale selections
+        const validDdi = new Set(state.ddiResults.map(r => r.id));
+        for (const id of Array.from(state.selectedDdiIds)) if (!validDdi.has(id)) state.selectedDdiIds.delete(id);
+        const validRenal = new Set(state.renalMatches.map(m => m.id));
+        for (const id of Array.from(state.selectedRenalIds)) if (!validRenal.has(id)) state.selectedRenalIds.delete(id);
+
+        // Mobile minimal-scroll default collapse
+        if (window.innerWidth < 1024) {
+          if (state.ddiResults.length >= 3 && !state._userToggledDdi) {
+            state.compactDdi = true;
+            state.collapsedDdiIds = new Set(state.ddiResults.slice(1).map(r => r.id));
+          }
+          if (state.renalMatches.length >= 3 && !state._userToggledRenal) {
+            state.compactRenal = true;
+            state.collapsedRenalIds = new Set(state.renalMatches.slice(1).map(m => m.id));
+          }
         }
 
         persistSession();
@@ -2128,9 +2178,9 @@
       }
 
       // =========================================================================
-      // 5. Pharmacist Clipboard Formatting & Copy Engine
+      // 5. Pharmacist Copy Formatting (DDI + Renal)
       // =========================================================================
-      function formatSingleResult(r, fmt) {
+      function formatSingleDdi(r, fmt) {
         const pairStr = `[${r.drugA.code}] ${r.drugA.brand} × [${r.drugB.code}] ${r.drugB.brand}`;
         const sevLabel = SEV_ZH[r.severity] || r.severity;
         const evLabel = EV_ZH[r.evidence] || r.evidence;
@@ -2138,47 +2188,88 @@
 
         if (fmt === 'his') {
           return [
-            `【藥品交互作用評估】${pairStr}`,
-            `・分級：${sevLabel}｜證據等級：${evLabel}｜發作：${onsetLabel}`,
+            `【交互作用】${pairStr}`,
+            `・分級：${sevLabel}｜證據：${evLabel}｜發作：${onsetLabel}`,
             `・風險：${r.summary_zh}`,
             `・建議：${r.management_zh}`,
-            `・監測：${r.monitoring_zh}（參考：${r.reference}）`
+            `・監測：${r.monitoring_zh}（${r.reference}）`
           ].join('\n');
         }
         if (fmt === 'bullet') {
           return `• [${sevLabel} | 證據:${r.evidence}] ${pairStr} — ${r.summary_zh} 建議：${r.management_zh}`;
         }
-        // 'full'
         return [
-          `========================================`,
-          `【交互作用品項】${pairStr}`,
-          `【嚴重度分級】${sevLabel}`,
-          `【證據等級】${evLabel}　【發作時間】${onsetLabel}`,
+          `【交互品項】${pairStr}`,
+          `【嚴重度】${sevLabel}　【證據等級】${evLabel}　【發作】${onsetLabel}`,
           `【臨床風險】${r.summary_zh}`,
           `【作用機轉】${r.mechanism_zh}`,
-          `【藥師處置建議】${r.management_zh}`,
-          `【建議監測指標】${r.monitoring_zh}`,
-          `【參考文獻】${r.reference} (${r.rule_id})`
+          `【處置建議】${r.management_zh}`,
+          `【監測指標】${r.monitoring_zh}`,
+          `【參考來源】${r.reference} (${r.rule_id})`
         ].join('\n');
       }
 
-      function buildBatchCopyText(resultsList) {
-        if (!resultsList.length) return '';
+      function buildDdiCopyText(list) {
+        if (!list.length) return '';
         const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
         const orderStr = state.orderCodes.map(c => {
-          const it = state.itemByCode.get(c.toUpperCase());
+          const it = state.itemByCode.get(c);
           return it ? `${it.code}(${it.brand})` : c;
         }).join('、');
-
-        const header = state.copyFormat === 'bullet'
-          ? `【本院處方交互作用摘要】(${nowStr})\n評估醫囑：${orderStr}\n`
-          : `【本院藥師處方交互作用評估紀錄】(${nowStr})\n評估醫囑（共 ${state.orderCodes.length} 項）：${orderStr}\n檢出項目：共 ${resultsList.length} 筆\n`;
-
-        const body = resultsList.map(r => formatSingleResult(r, state.copyFormat)).join(state.copyFormat === 'bullet' ? '\n' : '\n\n');
-        return `${header}\n${body}`;
+        const head = `【處方交互作用評估】(${nowStr})\n醫囑：${orderStr}\n`;
+        const sep = state.copyFormat === 'bullet' ? '\n' : '\n\n';
+        return head + '\n' + list.map(r => formatSingleDdi(r, state.copyFormat)).join(sep);
       }
 
-      async function copyTextToClipboard(text, successMsg) {
+      function formatSingleRenal(m, fmt) {
+        const r = m.rule;
+        const itemsStr = m.items.map(it => `[${it.code}] ${it.brand}`).join('、');
+        const activeStage = resolveActiveRenalStage();
+        const ptInfo = state.patientRenalVal ? `（目前輸入腎功能：${state.patientRenalVal} mL/min）` : '';
+
+        if (fmt === 'his') {
+          const lines = [
+            `【腎功能劑量調整建議】${itemsStr}（評估指標：${r.metric}）${ptInfo}`,
+            `・重點警訊：${r.avoid_threshold}`
+          ];
+          if (activeStage === '50_89') lines.push(`・對應區間 (${r.metric} 50–89)：${r.tier_50_89}`);
+          else if (activeStage === '30_49') lines.push(`・對應區間 (${r.metric} 30–49)：${r.tier_30_49}`);
+          else if (activeStage === '15_29') lines.push(`・對應區間 (${r.metric} 15–29)：${r.tier_15_29}`);
+          else if (activeStage === 'lt15') lines.push(`・對應區間 (${r.metric} <15)：${r.tier_lt15}`);
+          else if (activeStage === 'hd') lines.push(`・對應區間 (HD 透析)：${r.hd_dose}`);
+          else {
+            lines.push(`・${r.metric} 30–49：${r.tier_30_49}`);
+            lines.push(`・${r.metric} 15–29：${r.tier_15_29}`);
+            lines.push(`・${r.metric} <15：${r.tier_lt15}`);
+            lines.push(`・HD 透析：${r.hd_dose}`);
+          }
+          lines.push(`・臨床要點：${r.clinical_notes}（${r.reference}）`);
+          return lines.join('\n');
+        }
+
+        // 'full'
+        return [
+          `【腎功能劑量調整】${itemsStr} — ${r.drug_name}`,
+          `・指標：${r.metric}｜重點：${r.avoid_threshold}`,
+          `・正常基準：${r.normal_dose}`,
+          `・50–89 mL/min：${r.tier_50_89}`,
+          `・30–49 mL/min：${r.tier_30_49}`,
+          `・15–29 mL/min：${r.tier_15_29}`,
+          `・<15 mL/min：${r.tier_lt15}`,
+          `・HD 血液透析：${r.hd_dose}`,
+          `・臨床要點：${r.clinical_notes}（${r.reference}）`
+        ].join('\n');
+      }
+
+      function buildRenalCopyText(list) {
+        if (!list.length) return '';
+        const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
+        const ptStr = state.patientRenalVal ? `｜病人腎功能：${state.patientRenalVal} mL/min` : '';
+        const head = `【處方腎功能劑量調整檢核】(${nowStr}${ptStr})\n`;
+        return head + '\n' + list.map(m => formatSingleRenal(m, state.renalCopyFormat)).join('\n\n');
+      }
+
+      async function copyText(text, okMsg) {
         if (!text) return;
         try {
           if (navigator.clipboard && window.isSecureContext) {
@@ -2193,12 +2284,10 @@
             document.execCommand('copy');
             document.body.removeChild(ta);
           }
-          showToast(successMsg || '✓ 已複製至剪貼簿，可直接貼上使用');
+          showToast(okMsg || '已複製至剪貼簿');
         } catch (err) {
-          // Fallback: open preview modal so user can copy manually
           document.getElementById('copyPreviewTextarea').value = text;
           openModal('modalCopyPreview');
-          showToast('請於視窗內選取複製');
         }
       }
 
@@ -2212,13 +2301,12 @@
         return state.activeItems;
       }
 
-      function searchFormulary(query, limit = 30) {
+      function searchFormulary(query, limit = 28) {
         const q = (query || '').trim().toLowerCase();
         if (!q) return [];
         const tokens = q.split(/\s+/).filter(Boolean);
         const pool = getSearchPool();
         const scored = [];
-
         for (let i = 0; i < pool.length; i++) {
           const it = pool[i];
           let ok = true;
@@ -2226,54 +2314,36 @@
             if (!it._haystack.includes(tokens[t])) { ok = false; break; }
           }
           if (!ok) continue;
-
           let score = 0;
-          const cLower = it.code.toLowerCase();
-          if (cLower === q) score += 1000;
-          else if (cLower.startsWith(q)) score += 400;
+          const cl = it.code.toLowerCase();
+          if (cl === q) score += 1000;
+          else if (cl.startsWith(q)) score += 400;
           if (it.brand.toLowerCase().startsWith(q)) score += 250;
           if (it.generic.toLowerCase().startsWith(q)) score += 200;
           if (it.status_code === '') score += 60;
           else if (it.status_code !== 'S') score += 30;
           scored.push({ item: it, score });
         }
-
         scored.sort((a, b) => b.score - a.score || a.item.brand.localeCompare(b.item.brand));
         return scored.slice(0, limit).map(s => s.item);
       }
 
       function parseBatchText(raw) {
-        const lines = raw
-          .split(/[\r\n,;，；\t]+/)
-          .map(s => s.trim())
-          .filter(Boolean);
-
-        const matched = [];
-        const unmatched = [];
-        const seen = new Set();
-
+        const lines = raw.split(/[\r\n,;，；\t]+/).map(s => s.trim()).filter(Boolean);
+        const matched = [], unmatched = [], seen = new Set();
         for (const token of lines) {
-          const upper = token.toUpperCase();
-          let found = state.itemByCode.get(upper);
-
-          // Try NHI code exact match
-          if (!found) {
-            found = state.activeItems.find(it => it.nhi_code.toUpperCase() === upper)
-              || state.inactiveItems.find(it => it.nhi_code.toUpperCase() === upper);
-          }
-          // Try brand / generic / MDP fuzzy match (prefer active)
+          const up = token.toUpperCase();
+          let found = state.itemByCode.get(up)
+            || state.activeItems.find(it => it.nhi_code.toUpperCase() === up)
+            || state.inactiveItems.find(it => it.nhi_code.toUpperCase() === up);
           if (!found) {
             const low = token.toLowerCase();
             found = state.activeItems.find(it => it.brand.toLowerCase() === low || it.mdp_name.toLowerCase() === low)
               || state.activeItems.find(it => it._haystack.includes(low))
               || state.inactiveItems.find(it => it._haystack.includes(low));
           }
-
           if (found) {
-            if (!seen.has(found.code)) {
-              seen.add(found.code);
-              matched.push({ token, item: found });
-            }
+            if (!seen.has(found.code)) { seen.add(found.code); matched.push({ token, item: found }); }
           } else {
             unmatched.push(token);
           }
@@ -2284,53 +2354,30 @@
       function addDrugCode(code) {
         const up = code.toUpperCase();
         if (!state.itemByCode.has(up)) return false;
-        if (state.orderCodes.includes(up)) {
-          showToast(`品項 ${up} 已在處方清單中`);
-          return false;
-        }
+        if (state.orderCodes.includes(up)) { showToast(`${up} 已在處方清單中`); return false; }
         state.orderCodes.push(up);
         evaluateOrder();
         return true;
       }
 
       function removeDrugCode(code) {
-        const up = code.toUpperCase();
-        state.orderCodes = state.orderCodes.filter(c => c !== up);
+        state.orderCodes = state.orderCodes.filter(c => c !== code.toUpperCase());
         evaluateOrder();
       }
 
-      function loadPreset(preset) {
-        const valid = preset.codes.filter(c => state.itemByCode.has(c.toUpperCase()));
-        state.orderCodes = valid.map(c => c.toUpperCase());
-        state.sevFilter = 'ALL';
-        state.selectedResultIds.clear();
-        state._userToggledExpand = false;
-        evaluateOrder();
-        closeModal('modalPresets');
-        if (window.innerWidth < 1024) {
-          setMobileTab('results');
-        }
-        showToast(`已載入範例：${preset.title}（${valid.length} 項品項）`);
-      }
-
       // =========================================================================
-      // 7. Rendering Functions
+      // 7. Rendering
       // =========================================================================
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+      function esc(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
       function getHighestDrugSeverity(code) {
-        let best = null;
-        let bestRank = 99;
+        let best = null, rank = 99;
         for (const r of state.ddiResults) {
           if (r.drugA.code === code || r.drugB.code === code) {
-            const rank = SEV_ORDER[r.severity] || 99;
-            if (rank < bestRank) { bestRank = rank; best = r.severity; }
+            const k = SEV_ORDER[r.severity] || 99;
+            if (k < rank) { rank = k; best = r.severity; }
           }
         }
         return best;
@@ -2338,37 +2385,22 @@
 
       function renderOrderList() {
         const container = document.getElementById('orderListContainer');
-        const label = document.getElementById('selectedCountLabel');
-        const clearBtn = document.getElementById('btnClearOrder');
         const count = state.orderCodes.length;
 
-        label.textContent = `已選處方醫囑 (${count} 項)`;
-        clearBtn.classList.toggle('hidden', count === 0);
+        document.getElementById('selectedCountLabel').textContent = `處方醫囑 (${count})`;
+        document.getElementById('btnClearOrder').classList.toggle('hidden', count === 0);
+        document.getElementById('btnShareOrder').classList.toggle('hidden', count === 0);
 
-        // Mobile order strip & badge
         const mBadgeOrder = document.getElementById('mBadgeOrder');
         mBadgeOrder.textContent = count;
         mBadgeOrder.classList.toggle('hidden', count === 0);
 
-        const strip = document.getElementById('mobileOrderStrip');
-        const stripChips = document.getElementById('mobileStripChips');
-        if (count > 0) {
-          strip.classList.remove('hidden');
-          stripChips.innerHTML = state.orderCodes.map(c => {
-            const it = state.itemByCode.get(c);
-            const shortName = it ? (it.brand.length > 14 ? it.brand.slice(0, 14) + '…' : it.brand) : c;
-            return `<span class="code-pill" style="flex:0 0 auto;background:var(--bg-surface);">${escapeHtml(c)} ${escapeHtml(shortName)}</span>`;
-          }).join('');
-        } else {
-          strip.classList.add('hidden');
-        }
-
         if (count === 0) {
           container.innerHTML = `
-            <div class="empty-state" style="padding:20px 14px;">
+            <div class="empty-state" style="padding:26px 14px;">
               <div class="empty-icon">💊</div>
-              <div class="empty-title">尚未選取比對醫囑</div>
-              <div class="empty-sub">請於上方搜尋本院藥碼、商品名、學名或中藥名加入，或點選「批次貼上醫囑」一次匯入整張處方。</div>
+              <div class="empty-title">尚未選取藥品</div>
+              <div class="empty-sub">搜尋藥碼、品名或貼上多筆醫囑</div>
             </div>
           `;
           return;
@@ -2378,195 +2410,166 @@
           const it = state.itemByCode.get(code);
           if (!it) return '';
           const highSev = getHighestDrugSeverity(it.code);
-          const sevCls = highSev === 'Contraindicated' ? 'has-contra' : highSev === 'Major' ? 'has-major' : highSev === 'Moderate' ? 'has-moderate' : '';
+          const hasRenal = it.renal_ids && it.renal_ids.length > 0;
+          const sevCls = highSev === 'Contraindicated' ? 'has-contra'
+            : highSev === 'Major' ? 'has-major'
+            : highSev === 'Moderate' ? 'has-moderate'
+            : hasRenal ? 'has-renal-only' : '';
 
           const statusBadge = it.status_code
-            ? `<span class="badge ${it.status_code === 'S' ? 'badge-alert' : 'badge-warn'}">${escapeHtml(it.status_zh)}</span>`
-            : '';
+            ? `<span class="badge ${it.status_code === 'S' ? 'badge-alert' : 'badge-warn'}">${esc(it.status_zh)}</span>` : '';
           const tcmBadge = it.category === '中藥品項' ? `<span class="badge badge-tcm">中藥</span>` : '';
-          const routeBadge = it.route === 'topical_local' ? `<span class="badge badge-muted">局部外用</span>` : '';
-          const flagBadges = it.flags.map(f => `<span class="badge badge-alert">${escapeHtml(f)}</span>`).join('');
+          const renalBadge = hasRenal
+            ? `<span class="badge badge-renal" data-jump-renal="${esc(it.renal_ids[0])}" title="檢視腎功能調整建議">🩺 腎調</span>` : '';
+          const flagBadges = it.flags.map(f => `<span class="badge badge-alert">${esc(f)}</span>`).join('');
 
-          const ingChips = it.ingredients.length
-            ? it.ingredients.map(id => `<span class="badge badge-ing">${escapeHtml(state.ingNames[id] || id)}</span>`).join('')
-            : `<span class="badge badge-muted">無主要系統性交互標記</span>`;
+          // Subtractive UX: show ingredient chips only for combination drugs (>=2) or TCM mapped herbs
+          const showIngs = it.ingredients.length >= 2 || (it.category === '中藥品項' && it.ingredients.length > 0);
+          const ingHtml = showIngs
+            ? `<div class="order-card-ings">${it.ingredients.map(id => `<span class="badge badge-ing">${esc(state.ingNames[id] || id)}</span>`).join('')}</div>`
+            : '';
 
           return `
             <div class="order-card ${sevCls}">
               <div class="order-card-top">
                 <div style="min-width:0;flex:1;">
                   <div class="order-card-meta">
-                    <span class="code-pill">${escapeHtml(it.code)}</span>
-                    ${tcmBadge}${statusBadge}${routeBadge}${flagBadges}
+                    <span class="code-pill">${esc(it.code)}</span>
+                    ${renalBadge}${tcmBadge}${statusBadge}${flagBadges}
                   </div>
-                  <div class="order-card-title">${escapeHtml(it.mdp_name || it.brand)}</div>
-                  <div class="order-card-generic">${escapeHtml(it.generic || it.brand)}</div>
+                  <div class="order-card-title">${esc(it.mdp_name || it.brand)}</div>
+                  <div class="order-card-generic">${esc(it.generic || it.brand)}</div>
                 </div>
-                <button type="button" class="remove-btn" data-remove-code="${escapeHtml(it.code)}" title="移除此品項" aria-label="移除 ${escapeHtml(it.brand)}">✕</button>
+                <button type="button" class="remove-btn" data-remove-code="${esc(it.code)}" aria-label="移除 ${esc(it.brand)}">✕</button>
               </div>
-              <div class="order-card-ings">${ingChips}</div>
+              ${ingHtml}
             </div>
           `;
         }).join('');
       }
 
-      function renderResults() {
+      function renderDdiView() {
         const kpiBar = document.getElementById('kpiBar');
         const copyToolbar = document.getElementById('copyToolbar');
         const syndromeEl = document.getElementById('syndromeAlerts');
         const listEl = document.getElementById('ddiResultsList');
 
-        const counts = {
-          ALL: state.ddiResults.length,
-          Contraindicated: 0,
-          Major: 0,
-          Moderate: 0,
-          Minor: 0,
-          Duplicate: 0
-        };
-        for (const r of state.ddiResults) {
-          if (counts[r.severity] !== undefined) counts[r.severity]++;
+        const counts = { ALL: state.ddiResults.length, Contraindicated: 0, Major: 0, Moderate: 0, Minor: 0, Duplicate: 0 };
+        for (const r of state.ddiResults) if (counts[r.severity] !== undefined) counts[r.severity]++;
+
+        // Tab & Mobile badges
+        const tabCntDdi = document.getElementById('tabCntDdi');
+        const mBadgeDdi = document.getElementById('mBadgeDdi');
+        const severeCount = counts.Contraindicated + counts.Major + counts.Duplicate;
+        tabCntDdi.textContent = counts.ALL;
+        tabCntDdi.classList.toggle('hidden', counts.ALL === 0);
+        tabCntDdi.classList.toggle('danger', severeCount > 0);
+        mBadgeDdi.textContent = counts.ALL;
+        mBadgeDdi.classList.toggle('hidden', counts.ALL === 0);
+        mBadgeDdi.classList.toggle('danger', severeCount > 0);
+
+        syndromeEl.innerHTML = state.syndromes.map(s => `
+          <div class="syndrome-banner">
+            <div style="min-width:0;flex:1;">
+              <div class="syndrome-title">${esc(s.title)}</div>
+              <div class="syndrome-desc">${esc(s.desc)}</div>
+            </div>
+          </div>
+        `).join('');
+
+        if (state.orderCodes.length < 2) {
+          kpiBar.classList.add('hidden');
+          copyToolbar.classList.add('hidden');
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🔬</div>
+              <div class="empty-title">${state.orderCodes.length === 0 ? '輸入或貼上醫囑開始檢核' : '請再加入至少 1 項藥品比對交互作用'}</div>
+              <div class="empty-sub">同步檢核 Micromedex 交互作用、複方重複成分與腎功能劑量調整</div>
+              ${state.orderCodes.length === 0 ? `<div style="margin-top:14px;"><button type="button" class="btn btn-sm btn-primary" data-trigger-batch>📋 批次貼上醫囑</button></div>` : ''}
+            </div>
+          `;
+          return;
         }
 
-        // Mobile results badge & CTA button
-        const mBadgeRes = document.getElementById('mBadgeResults');
-        const severeCount = counts.Contraindicated + counts.Major + counts.Duplicate;
-        mBadgeRes.textContent = counts.ALL;
-        mBadgeRes.classList.toggle('hidden', counts.ALL === 0);
-        mBadgeRes.classList.toggle('danger', severeCount > 0);
+        if (state.ddiResults.length === 0) {
+          kpiBar.classList.add('hidden');
+          copyToolbar.classList.add('hidden');
+          listEl.innerHTML = `
+            <div class="empty-state safe-state">
+              <div class="empty-icon">✓</div>
+              <div class="empty-title" style="color:var(--ok);">未檢出顯著交互作用或重複成分</div>
+              <div class="empty-sub">已比對目前 ${state.orderCodes.length} 項醫囑${state.renalMatches.length > 0 ? `；另有 ${state.renalMatches.length} 項需注意腎功能調整` : ''}</div>
+              ${state.renalMatches.length > 0 ? `<div style="margin-top:12px;"><button type="button" class="btn btn-sm btn-renal-soft" data-switch-renal>🩺 查看腎功能調整建議 (${state.renalMatches.length})</button></div>` : ''}
+            </div>
+          `;
+          return;
+        }
 
-        const jumpBtn = document.getElementById('btnMobileJumpResults');
-        jumpBtn.textContent = counts.ALL > 0 ? `結果 (${counts.ALL})` : '無交互';
-
-        // KPI Bar
+        kpiBar.classList.remove('hidden');
         const kpiDefs = [
           { key: 'ALL', label: '全部', cls: '' },
           { key: 'Contraindicated', label: '禁忌', cls: 'sev-contra' },
           { key: 'Major', label: '重度', cls: 'sev-major' },
           { key: 'Moderate', label: '中度', cls: 'sev-moderate' },
           { key: 'Minor', label: '輕度', cls: 'sev-minor' },
-          { key: 'Duplicate', label: '重複成分', cls: 'sev-dup' }
+          { key: 'Duplicate', label: '重複', cls: 'sev-dup' }
         ];
-        kpiBar.innerHTML = kpiDefs.map(k => {
-          const c = counts[k.key];
-          const active = state.sevFilter === k.key ? 'active' : '';
-          const has = c > 0 ? 'has-items' : '';
-          return `<button type="button" class="kpi-pill ${k.cls} ${has} ${active}" data-sev="${k.key}">${k.label}<span class="cnt">${c}</span></button>`;
-        }).join('');
-
-        // Syndrome Banners
-        syndromeEl.innerHTML = state.syndromes.map(s => `
-          <div class="syndrome-banner">
-            <div style="min-width:0;flex:1;">
-              <div class="syndrome-title">${escapeHtml(s.title)}</div>
-              <div class="syndrome-desc">${escapeHtml(s.desc)}</div>
-            </div>
-          </div>
-        `).join('');
-
-        // Empty / Onboarding State
-        if (state.orderCodes.length < 2) {
-          copyToolbar.classList.add('hidden');
-          listEl.innerHTML = `
-            <div class="empty-state">
-              <div class="empty-icon">🔬</div>
-              <div class="empty-title">${state.orderCodes.length === 0 ? '歡迎使用本院藥品交互作用比對查詢系統' : '請再加入至少 1 項藥品開始比對'}</div>
-              <div class="empty-sub">
-                涵蓋本院 <strong>${state.activeItems.length.toLocaleString()}</strong> 筆現役品項（含中藥與歷史品項查詢）及 <strong>${state.rules.length}</strong> 條 Micromedex 分級交互規則，支援複方成分拆解與一鍵複製藥師照會文字。
-              </div>
-              <div class="preset-grid">
-                ${CLINICAL_PRESETS.map(p => `
-                  <div class="preset-card" data-preset-id="${escapeHtml(p.id)}">
-                    <div class="preset-card-title">⚡ ${escapeHtml(p.title)}</div>
-                    <div class="preset-card-desc">${escapeHtml(p.desc)}</div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `;
-          return;
-        }
+        kpiBar.innerHTML = kpiDefs
+          .filter(k => k.key === 'ALL' || counts[k.key] > 0)
+          .map(k => `<button type="button" class="kpi-pill ${k.cls} ${counts[k.key] > 0 ? 'has-items' : ''} ${state.sevFilter === k.key ? 'active' : ''}" data-sev="${k.key}">${k.label}<span class="cnt">${counts[k.key]}</span></button>`)
+          .join('');
 
         const visible = state.sevFilter === 'ALL'
           ? state.ddiResults
           : state.ddiResults.filter(r => r.severity === state.sevFilter);
 
-        if (state.ddiResults.length === 0) {
-          copyToolbar.classList.add('hidden');
-          listEl.innerHTML = `
-            <div class="empty-state safe-state">
-              <div class="empty-icon">✓</div>
-              <div class="empty-title" style="color:var(--ok);">未檢出顯著藥品交互作用或重複成分</div>
-              <div class="empty-sub">
-                已針對目前所選 ${state.orderCodes.length} 項本院醫囑完成兩兩交互作用與複方成分拆解檢核，未發現符合本院規則庫之交互警訊。仍請依病人肝腎功能、劑量與臨床檢驗值綜合評估。
-              </div>
-            </div>
-          `;
-          return;
-        }
-
-        // Show Copy Toolbar
         copyToolbar.classList.remove('hidden');
-        const allVisibleSelected = visible.length > 0 && visible.every(r => state.selectedResultIds.has(r.id));
-        document.getElementById('cbSelectAll').checked = allVisibleSelected;
-        document.getElementById('selectedDdiCountLabel').textContent = `選取複製 (${state.selectedResultIds.size})`;
-        document.getElementById('btnCopySelected').disabled = state.selectedResultIds.size === 0;
-        document.getElementById('btnToggleExpandAll').textContent = state.compactCards ? '全部展開' : '精簡檢視';
-
-        if (visible.length === 0) {
-          listEl.innerHTML = `
-            <div class="empty-state" style="padding:22px;">
-              <div class="empty-title">此嚴重度分類下無檢出項目</div>
-              <div class="empty-sub">請點選上方「全部 (${counts.ALL})」查看其他等級交互作用。</div>
-            </div>
-          `;
-          return;
+        document.getElementById('cbSelectAll').checked = visible.length > 0 && visible.every(r => state.selectedDdiIds.has(r.id));
+        document.getElementById('selectedDdiCountLabel').textContent = `選取 (${state.selectedDdiIds.size})`;
+        document.getElementById('btnCopySelected').disabled = state.selectedDdiIds.size === 0;
+        if (state.rightView === 'ddi') {
+          document.getElementById('btnToggleExpandAll').textContent = state.compactDdi ? '全部展開' : '精簡檢視';
         }
 
         listEl.innerHTML = visible.map(r => {
-          const isChecked = state.selectedResultIds.has(r.id);
-          const isCollapsed = state.collapsedIds.has(r.id);
-          const sevLabel = SEV_ZH[r.severity] || r.severity;
-          const evLabel = EV_ZH[r.evidence] || r.evidence;
-          const onsetLabel = ONSET_ZH[r.onset] || r.onset;
-
+          const isChecked = state.selectedDdiIds.has(r.id);
+          const isCollapsed = state.collapsedDdiIds.has(r.id);
           return `
-            <article class="ddi-card sev-${escapeHtml(r.severity)} ${isChecked ? 'selected-card' : ''} ${isCollapsed ? 'collapsed' : ''}" data-card-id="${escapeHtml(r.id)}">
+            <article class="ddi-card sev-${esc(r.severity)} ${isChecked ? 'selected-card' : ''} ${isCollapsed ? 'collapsed' : ''}" data-card-id="${esc(r.id)}">
               <div class="ddi-card-head">
                 <div class="ddi-head-left">
-                  <input type="checkbox" class="custom-cb" data-select-ddi="${escapeHtml(r.id)}" ${isChecked ? 'checked' : ''} aria-label="選取此筆交互作用以複製" style="margin-top:3px;" />
+                  <input type="checkbox" class="custom-cb" data-select-ddi="${esc(r.id)}" ${isChecked ? 'checked' : ''} aria-label="選取複製" style="margin-top:3px;" />
                   <div style="min-width:0;flex:1;">
                     <div class="ddi-badges">
-                      <span class="sev-badge ${escapeHtml(r.severity)}">${escapeHtml(sevLabel)}</span>
-                      <span class="ev-badge ev-${escapeHtml(r.evidence)}">證據: ${escapeHtml(evLabel)}</span>
-                      <span class="ev-badge">發作: ${escapeHtml(onsetLabel)}</span>
-                      <span class="badge badge-muted">${escapeHtml(r.category)}</span>
+                      <span class="sev-badge ${esc(r.severity)}">${esc(SEV_ZH[r.severity] || r.severity)}</span>
+                      <span class="ev-badge ev-${esc(r.evidence)}">${esc(EV_ZH[r.evidence] || r.evidence)}</span>
+                      <span class="ev-badge">${esc(ONSET_ZH[r.onset] || r.onset)}</span>
                     </div>
                     <div class="ddi-pair-bar">
-                      <span class="pair-drug-tag"><code>${escapeHtml(r.drugA.code)}</code><span>${escapeHtml(r.drugA.brand)}</span></span>
+                      <span class="pair-drug-tag"><code>${esc(r.drugA.code)}</code><span>${esc(r.drugA.brand)}</span></span>
                       <span style="color:var(--text-muted);font-weight:800;">⇄</span>
-                      <span class="pair-drug-tag"><code>${escapeHtml(r.drugB.code)}</code><span>${escapeHtml(r.drugB.brand)}</span></span>
+                      <span class="pair-drug-tag"><code>${esc(r.drugB.code)}</code><span>${esc(r.drugB.brand)}</span></span>
                     </div>
-                    <div class="ddi-summary-line">${escapeHtml(r.summary_zh)}</div>
+                    <div class="ddi-summary-line">${esc(r.summary_zh)}</div>
                   </div>
                 </div>
                 <div class="ddi-head-actions">
-                  <button type="button" class="btn btn-xs btn-soft" data-copy-one="${escapeHtml(r.id)}" title="複製此筆交互作用結果">📋 複製</button>
-                  <button type="button" class="btn btn-xs" data-toggle-card="${escapeHtml(r.id)}" title="展開或收合詳細評估">${isCollapsed ? '詳情 ▾' : '收合 ▴'}</button>
+                  <button type="button" class="btn btn-xs btn-soft" data-copy-one="${esc(r.id)}">複製</button>
+                  <button type="button" class="btn btn-xs" data-toggle-card="${esc(r.id)}">${isCollapsed ? '▾' : '▴'}</button>
                 </div>
               </div>
               <div class="ddi-card-body">
                 <div class="detail-box full">
-                  <div class="detail-label">藥師處置建議 (Clinical Management)</div>
-                  <div class="detail-text" style="font-weight:600;">${escapeHtml(r.management_zh)}</div>
+                  <div class="detail-label">處置建議</div>
+                  <div class="detail-text" style="font-weight:600;">${esc(r.management_zh)}</div>
                 </div>
                 <div class="detail-box">
-                  <div class="detail-label">作用機轉 (Mechanism)</div>
-                  <div class="detail-text">${escapeHtml(r.mechanism_zh)}</div>
+                  <div class="detail-label">作用機轉</div>
+                  <div class="detail-text">${esc(r.mechanism_zh)}</div>
                 </div>
                 <div class="detail-box">
-                  <div class="detail-label">建議監測指標 (Monitoring) &amp; 參考</div>
-                  <div class="detail-text">${escapeHtml(r.monitoring_zh)}<div style="margin-top:4px;font-size:11px;color:var(--text-muted);">來源：${escapeHtml(r.reference)} · ${escapeHtml(r.rule_id)}</div></div>
+                  <div class="detail-label">監測與來源</div>
+                  <div class="detail-text">${esc(r.monitoring_zh)}<div style="margin-top:3px;font-size:11px;color:var(--text-muted);">${esc(r.reference)} · ${esc(r.rule_id)}</div></div>
                 </div>
               </div>
             </article>
@@ -2574,269 +2577,230 @@
         }).join('');
       }
 
-      function renderMatrix() {
-        const container = document.getElementById('matrixContent');
-        const items = state.orderCodes.map(c => state.itemByCode.get(c)).filter(Boolean);
+      function renderRenalView() {
+        const filterBar = document.getElementById('renalFilterBar');
+        const copyBar = document.getElementById('renalCopyToolbar');
+        const listEl = document.getElementById('renalResultsList');
+        const cnt = state.renalMatches.length;
 
-        if (items.length < 2) {
-          container.innerHTML = `
+        const tabCntRenal = document.getElementById('tabCntRenal');
+        const mBadgeRenal = document.getElementById('mBadgeRenal');
+        tabCntRenal.textContent = cnt;
+        tabCntRenal.classList.toggle('hidden', cnt === 0);
+        mBadgeRenal.textContent = cnt;
+        mBadgeRenal.classList.toggle('hidden', cnt === 0);
+
+        if (state.orderCodes.length === 0) {
+          filterBar.classList.add('hidden');
+          copyBar.classList.add('hidden');
+          listEl.innerHTML = `
             <div class="empty-state">
-              <div class="empty-icon">⊞</div>
-              <div class="empty-title">交互作用矩陣表</div>
-              <div class="empty-sub">請先於處方清單選取至少 2 項藥品，系統將自動產生 N × N 風險矩陣熱圖，點擊任意有色格即可檢視詳情。</div>
+              <div class="empty-icon" style="background:var(--renal-bg);color:var(--renal);border-color:var(--renal-border);">🩺</div>
+              <div class="empty-title">腎功能劑量調整檢核</div>
+              <div class="empty-sub">加入醫囑後，將自動辨識並完整列出需依腎功能調整之藥品建議</div>
             </div>
           `;
           return;
         }
 
-        // Map pair -> highest severity result
+        if (cnt === 0) {
+          filterBar.classList.add('hidden');
+          copyBar.classList.add('hidden');
+          listEl.innerHTML = `
+            <div class="empty-state safe-state">
+              <div class="empty-icon">✓</div>
+              <div class="empty-title" style="color:var(--ok);">目前醫囑無需常規腎功能劑量調整</div>
+              <div class="empty-sub">已篩檢目前 ${state.orderCodes.length} 項品項，均未命中需腎調清單</div>
+            </div>
+          `;
+          return;
+        }
+
+        filterBar.classList.remove('hidden');
+        copyBar.classList.remove('hidden');
+
+        // Sync stage chips & clear button
+        const activeStage = resolveActiveRenalStage();
+        document.getElementById('btnClearRenalVal').classList.toggle('hidden', !state.patientRenalVal);
+        document.querySelectorAll('#renalStageChips .stage-chip').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.stage === activeStage);
+        });
+
+        document.getElementById('cbRenalSelectAll').checked = cnt > 0 && state.renalMatches.every(m => state.selectedRenalIds.has(m.id));
+        document.getElementById('selectedRenalCountLabel').textContent = `選取 (${state.selectedRenalIds.size})`;
+        document.getElementById('btnRenalCopySelected').disabled = state.selectedRenalIds.size === 0;
+        if (state.rightView === 'renal') {
+          document.getElementById('btnToggleExpandAll').textContent = state.compactRenal ? '全部展開' : '精簡檢視';
+        }
+
+        const cardsHtml = state.renalMatches.map(m => {
+          const r = m.rule;
+          const isChecked = state.selectedRenalIds.has(m.id);
+          const isCollapsed = state.collapsedRenalIds.has(m.id);
+          const metric = r.metric || 'CrCl';
+
+          const tiers = [
+            { key: 'normal', label: '正常基準', val: r.normal_dose },
+            { key: '50_89', label: `${metric} 50–89`, val: r.tier_50_89 },
+            { key: '30_49', label: `${metric} 30–49`, val: r.tier_30_49 },
+            { key: '15_29', label: `${metric} 15–29`, val: r.tier_15_29 },
+            { key: 'lt15',  label: `${metric} < 15`, val: r.tier_lt15 },
+            { key: 'hd',    label: 'HD 血液透析', val: r.hd_dose }
+          ];
+
+          const tierRowsHtml = tiers.map(t => {
+            if (!t.val || t.val === '-') return '';
+            // Hide plain redundant 50-89 "無須調整" when not actively selected, to keep tables crisp
+            if (t.key === '50_89' && activeStage !== '50_89' && /^((CrCl|eGFR)\s*[>≥]\d+:\s*)?(無須調整|維持標準劑量|維持每日給藥|標準全量包裝)$/.test(t.val.trim())) {
+              return '';
+            }
+            const isMatch = activeStage !== 'ALL' && t.key === activeStage;
+            const isDanger = /禁止|禁用|避免|不建議/.test(t.val);
+            const activeBadge = isMatch
+              ? `<span class="badge ${isDanger ? 'badge-alert' : 'badge-renal'}" style="font-size:10px;">${state.patientRenalVal ? `${state.patientRenalVal} 對應` : '目前選取'}</span>`
+              : '';
+            return `
+              <div class="renal-tier-row ${isMatch ? 'tier-active' : ''} ${isMatch && isDanger ? 'tier-danger' : ''}">
+                <div class="renal-tier-key"><span>${esc(t.label)}</span>${activeBadge}</div>
+                <div class="renal-tier-val">${esc(t.val)}</div>
+              </div>
+            `;
+          }).join('');
+
+          const itemTags = m.items.map(it => `<span class="pair-drug-tag"><code>${esc(it.code)}</code><span>${esc(it.brand)}</span></span>`).join('');
+
+          return `
+            <article class="renal-card risk-${esc(r.risk_level)} ${isChecked ? 'selected-card' : ''} ${isCollapsed ? 'collapsed' : ''}" data-renal-id="${esc(m.id)}">
+              <div class="renal-card-head">
+                <div class="ddi-head-left">
+                  <input type="checkbox" class="custom-cb" data-select-renal="${esc(m.id)}" ${isChecked ? 'checked' : ''} aria-label="選取腎調建議" style="margin-top:3px;" />
+                  <div style="min-width:0;flex:1;">
+                    <div class="ddi-badges">
+                      <span class="badge ${r.risk_level === 'High' ? 'badge-alert' : 'badge-warn'}">${esc(r.avoid_threshold)}</span>
+                      <span class="badge badge-renal">${esc(metric)}</span>
+                      <span class="badge badge-muted">${esc(r.category)}</span>
+                    </div>
+                    <div class="renal-drug-title">${esc(r.drug_name)}</div>
+                    <div class="renal-matched-items">${itemTags}</div>
+                  </div>
+                </div>
+                <div class="ddi-head-actions">
+                  <button type="button" class="btn btn-xs btn-renal-soft" data-copy-renal="${esc(m.id)}">複製</button>
+                  <button type="button" class="btn btn-xs" data-toggle-renal="${esc(m.id)}">${isCollapsed ? '▾' : '▴'}</button>
+                </div>
+              </div>
+              <div class="renal-card-body">
+                <div class="renal-tiers">${tierRowsHtml}</div>
+                <div class="renal-note-foot">
+                  <strong style="color:var(--text-primary);">臨床要點：</strong>${esc(r.clinical_notes)}
+                  <span style="color:var(--text-muted);margin-left:6px;font-size:11px;">(${esc(r.reference)})</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        const safeFooter = state.renalSafeCount > 0
+          ? `<div class="renal-safe-note">其餘 ${state.renalSafeCount} 項醫囑無需常規腎功能劑量調整。</div>` : '';
+
+        listEl.innerHTML = cardsHtml + safeFooter;
+      }
+
+      function renderMatrix() {
+        const container = document.getElementById('matrixContent');
+        const items = state.orderCodes.map(c => state.itemByCode.get(c)).filter(Boolean);
+        if (items.length < 2) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">⊞</div>
+              <div class="empty-title">交互作用矩陣</div>
+              <div class="empty-sub">請選取至少 2 項醫囑</div>
+            </div>
+          `;
+          return;
+        }
+
         const pairMap = new Map();
         for (const r of state.ddiResults) {
           const key = [r.drugA.code, r.drugB.code].sort().join('|');
           const cur = pairMap.get(key);
-          if (!cur || (SEV_ORDER[r.severity] || 99) < (SEV_ORDER[cur.severity] || 99)) {
-            pairMap.set(key, r);
-          }
+          if (!cur || (SEV_ORDER[r.severity] || 99) < (SEV_ORDER[cur.severity] || 99)) pairMap.set(key, r);
         }
 
-        const shortSev = {
-          Contraindicated: '禁忌',
-          Major: '重度',
-          Moderate: '中度',
-          Minor: '輕度',
-          Duplicate: '重複'
-        };
-
-        const headerCols = items.map(it => `<th style="min-width:92px;text-align:center;"><div class="mono" style="font-size:11px;color:var(--brand);">${escapeHtml(it.code)}</div><div style="font-size:11px;font-weight:600;max-width:110px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.brand)}</div></th>`).join('');
+        const shortSev = { Contraindicated: '禁忌', Major: '重度', Moderate: '中度', Minor: '輕度', Duplicate: '重複' };
+        const headerCols = items.map(it => `<th style="min-width:88px;text-align:center;"><div class="mono" style="font-size:11px;color:var(--brand);">${esc(it.code)}</div><div style="font-size:11px;font-weight:600;max-width:105px;overflow:hidden;text-overflow:ellipsis;">${esc(it.brand)}</div></th>`).join('');
         const bodyRows = items.map(rowIt => {
           const cells = items.map(colIt => {
             if (rowIt.code === colIt.code) return `<td class="matrix-cell diag">—</td>`;
-            const key = [rowIt.code, colIt.code].sort().join('|');
-            const hit = pairMap.get(key);
-            if (!hit) return `<td class="matrix-cell" style="color:var(--text-muted);font-weight:400;">無</td>`;
-            return `<td class="matrix-cell clickable m-${escapeHtml(hit.severity)}" data-jump-card="${escapeHtml(hit.id)}" title="${escapeHtml(hit.summary_zh)}">${shortSev[hit.severity] || hit.severity}<div style="font-size:10px;opacity:0.85;">${escapeHtml(hit.evidence)}</div></td>`;
+            const hit = pairMap.get([rowIt.code, colIt.code].sort().join('|'));
+            if (!hit) return `<td class="matrix-cell" style="color:var(--text-muted);font-weight:400;">—</td>`;
+            return `<td class="matrix-cell clickable m-${esc(hit.severity)}" data-jump-card="${esc(hit.id)}" title="${esc(hit.summary_zh)}">${shortSev[hit.severity] || hit.severity}<div style="font-size:10px;opacity:0.85;">${esc(hit.evidence)}</div></td>`;
           }).join('');
-          return `<tr><th class="matrix-row-head" title="${escapeHtml(rowIt.code + ' ' + rowIt.brand)}"><span class="mono" style="color:var(--brand);">${escapeHtml(rowIt.code)}</span> ${escapeHtml(rowIt.brand)}</th>${cells}</tr>`;
+          return `<tr><th class="matrix-row-head" title="${esc(rowIt.code + ' ' + rowIt.brand)}"><span class="mono" style="color:var(--brand);">${esc(rowIt.code)}</span> ${esc(rowIt.brand)}</th>${cells}</tr>`;
         }).join('');
 
         container.innerHTML = `
           <div class="table-card">
             <div class="table-scroll">
               <table class="clinical-table">
-                <thead>
-                  <tr><th>醫囑品項</th>${headerCols}</tr>
-                </thead>
+                <thead><tr><th>醫囑</th>${headerCols}</tr></thead>
                 <tbody>${bodyRows}</tbody>
               </table>
             </div>
           </div>
-          <p style="font-size:12px;color:var(--text-muted);margin:8px 2px 0;">
-            💡 點擊矩陣內任一警示色塊，即可自動切換回評估卡片並捲動至該筆交互作用詳情。
-          </p>
         `;
-      }
-
-      function renderLibrary() {
-        document.getElementById('libRuleCount').textContent = state.rules.length;
-        document.getElementById('libDrugCount').textContent = state.activeItems.length;
-        const sevSel = document.getElementById('libSevFilter');
-        sevSel.classList.toggle('hidden', state.libMode !== 'rules');
-
-        const container = document.getElementById('libraryContent');
-        const q = (state.libQuery || '').trim().toLowerCase();
-
-        if (state.libMode === 'rules') {
-          const filtered = state.rules.filter(r => {
-            if (state.libSev !== 'ALL' && r.severity !== state.libSev) return false;
-            if (!q) return true;
-            const hay = `${r.rule_id} ${r.drug_a_label} ${r.drug_b_label} ${r.category} ${r.summary_zh} ${r.management_zh}`.toLowerCase();
-            return hay.includes(q);
-          });
-
-          if (!filtered.length) {
-            container.innerHTML = `<div class="empty-state"><div class="empty-title">查無符合條件的交互作用規則</div></div>`;
-            return;
-          }
-
-          const slice = filtered.slice(0, 120);
-          container.innerHTML = `
-            <div class="table-card lib-desktop-table">
-              <div class="table-scroll">
-                <table class="clinical-table fixed-table">
-                  <colgroup>
-                    <col style="width:17%;" />
-                    <col style="width:33%;" />
-                    <col style="width:50%;" />
-                  </colgroup>
-                  <thead>
-                    <tr>
-                      <th>分級 / 證據</th>
-                      <th>交互藥品配對</th>
-                      <th>臨床風險與建議</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${slice.map(r => `
-                      <tr>
-                        <td>
-                          <div><span class="sev-badge ${escapeHtml(r.severity)}">${escapeHtml(r.severity)}</span></div>
-                          <div style="margin-top:4px;"><span class="ev-badge ev-${escapeHtml(r.evidence)}">${escapeHtml(r.evidence)}</span></div>
-                          <div style="margin-top:4px;font-size:10.5px;color:var(--text-muted);">${escapeHtml(r.rule_id)} · ${escapeHtml(r.onset)}</div>
-                        </td>
-                        <td>
-                          <div style="font-weight:700;color:var(--text-primary);">${escapeHtml(r.drug_a_label)}</div>
-                          <div style="font-size:11px;color:var(--text-muted);margin:2px 0;">⇄ 併用</div>
-                          <div style="font-weight:700;color:var(--text-primary);">${escapeHtml(r.drug_b_label)}</div>
-                        </td>
-                        <td>
-                          <div style="font-weight:600;margin-bottom:4px;">${escapeHtml(r.summary_zh)}</div>
-                          <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(r.management_zh)}</div>
-                        </td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div class="lib-mobile-cards">
-              ${slice.map(r => `
-                <div class="lib-card">
-                  <div class="ddi-badges">
-                    <span class="sev-badge ${escapeHtml(r.severity)}">${escapeHtml(r.severity)}</span>
-                    <span class="ev-badge ev-${escapeHtml(r.evidence)}">${escapeHtml(r.evidence)}</span>
-                    <span class="badge badge-muted">${escapeHtml(r.rule_id)} · ${escapeHtml(r.onset)}</span>
-                  </div>
-                  <div style="font-size:12.5px;font-weight:700;color:var(--text-primary);margin-bottom:4px;word-break:break-word;">
-                    ${escapeHtml(r.drug_a_label)} <span style="color:var(--text-muted);">⇄</span> ${escapeHtml(r.drug_b_label)}
-                  </div>
-                  <div style="font-size:12.5px;font-weight:600;margin-bottom:3px;">${escapeHtml(r.summary_zh)}</div>
-                  <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(r.management_zh)}</div>
-                </div>
-              `).join('')}
-            </div>
-            ${filtered.length > 120 ? `<p style="font-size:12px;color:var(--text-muted);margin-top:6px;">顯示前 120 筆（共 ${filtered.length} 筆），請輸入關鍵字縮小範圍。</p>` : ''}
-          `;
-        } else {
-          const pool = q ? [...state.activeItems, ...state.inactiveItems] : state.activeItems;
-          const filtered = pool.filter(it => !q || it._haystack.includes(q));
-          if (!filtered.length) {
-            container.innerHTML = `<div class="empty-state"><div class="empty-title">查無符合條件的本院品項</div></div>`;
-            return;
-          }
-          const slice = filtered.slice(0, 100);
-          container.innerHTML = `
-            <div class="table-card lib-desktop-table">
-              <div class="table-scroll">
-                <table class="clinical-table fixed-table">
-                  <colgroup>
-                    <col style="width:14%;" />
-                    <col style="width:42%;" />
-                    <col style="width:32%;" />
-                    <col style="width:12%;" />
-                  </colgroup>
-                  <thead>
-                    <tr>
-                      <th>藥碼</th>
-                      <th>品名 / 學名</th>
-                      <th>對應成分標記</th>
-                      <th style="text-align:center;">加入</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${slice.map(it => {
-                      const inOrder = state.orderCodes.includes(it.code.toUpperCase());
-                      const ingText = it.ingredients.map(id => state.ingNames[id] || id).join('、') || '—';
-                      return `
-                        <tr>
-                          <td>
-                            <div class="code-pill" style="display:inline-block;">${escapeHtml(it.code)}</div>
-                            <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">${escapeHtml(it.status_zh)}</div>
-                          </td>
-                          <td>
-                            <div style="font-weight:700;">${escapeHtml(it.mdp_name || it.brand)}</div>
-                            <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(it.generic)}</div>
-                          </td>
-                          <td style="font-size:12px;color:var(--text-secondary);">${escapeHtml(ingText)}</td>
-                          <td style="text-align:center;">
-                            <button type="button" class="btn btn-xs ${inOrder ? '' : 'btn-soft'}" data-lib-add="${escapeHtml(it.code)}" ${inOrder ? 'disabled' : ''}>${inOrder ? '已加入' : '+ 加入'}</button>
-                          </td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div class="lib-mobile-cards">
-              ${slice.map(it => {
-                const inOrder = state.orderCodes.includes(it.code.toUpperCase());
-                const ingText = it.ingredients.map(id => state.ingNames[id] || id).join('、') || '無主要系統性交互標記';
-                return `
-                  <div class="lib-card">
-                    <div class="flex-between" style="align-items:flex-start;">
-                      <div style="min-width:0;flex:1;">
-                        <div class="order-card-meta">
-                          <span class="code-pill">${escapeHtml(it.code)}</span>
-                          <span class="badge badge-muted">${escapeHtml(it.status_zh)}</span>
-                        </div>
-                        <div style="font-size:13px;font-weight:700;word-break:break-word;">${escapeHtml(it.mdp_name || it.brand)}</div>
-                        <div style="font-size:11.5px;color:var(--text-muted);word-break:break-word;">${escapeHtml(it.generic)}</div>
-                      </div>
-                      <button type="button" class="btn btn-xs ${inOrder ? '' : 'btn-soft'}" data-lib-add="${escapeHtml(it.code)}" ${inOrder ? 'disabled' : ''}>${inOrder ? '已加入' : '+ 加入'}</button>
-                    </div>
-                    <div style="margin-top:5px;font-size:11.5px;color:var(--brand);font-weight:600;word-break:break-word;">成分：${escapeHtml(ingText)}</div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-            <p style="font-size:12px;color:var(--text-muted);margin-top:6px;">共符合 ${filtered.length.toLocaleString()} 筆（顯示前 100 筆）。</p>
-          `;
-        }
       }
 
       function renderAll() {
         renderOrderList();
-        renderResults();
+        renderDdiView();
+        renderRenalView();
         if (state.rightView === 'matrix') renderMatrix();
-        if (state.rightView === 'library') renderLibrary();
       }
 
       // =========================================================================
-      // 8. View & Navigation Helpers
+      // 8. Navigation, Modals & Session Persistence
       // =========================================================================
       function setRightView(view) {
         state.rightView = view;
         document.querySelectorAll('#rightTopBar .seg-tab').forEach(b => {
           b.classList.toggle('active', b.dataset.view === view);
         });
-        document.getElementById('viewCards').classList.toggle('hidden', view !== 'cards');
+        document.getElementById('viewDdi').classList.toggle('hidden', view !== 'ddi');
+        document.getElementById('viewRenal').classList.toggle('hidden', view !== 'renal');
         document.getElementById('viewMatrix').classList.toggle('hidden', view !== 'matrix');
-        document.getElementById('viewLibrary').classList.toggle('hidden', view !== 'library');
-        document.getElementById('btnToggleExpandAll').classList.toggle('hidden', view !== 'cards');
+        document.getElementById('btnToggleExpandAll').classList.toggle('hidden', view === 'matrix');
 
+        if (view === 'ddi') document.getElementById('btnToggleExpandAll').textContent = state.compactDdi ? '全部展開' : '精簡檢視';
+        if (view === 'renal') document.getElementById('btnToggleExpandAll').textContent = state.compactRenal ? '全部展開' : '精簡檢視';
         if (view === 'matrix') renderMatrix();
-        if (view === 'library') renderLibrary();
       }
 
       function setMobileTab(tab) {
         state.mobileTab = tab;
         document.getElementById('appShell').setAttribute('data-mobile-tab', tab);
-        document.querySelectorAll('.m-nav-btn').forEach(b => {
-          b.classList.toggle('active', b.dataset.mtab === tab);
-        });
-        if (tab === 'results' && state.rightView === 'library') {
-          setRightView('cards');
-        } else if (tab === 'library') {
-          setRightView('library');
-        }
+        document.querySelectorAll('.m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
+        if (tab === 'ddi' && state.rightView === 'renal') setRightView('ddi');
+        else if (tab === 'renal') setRightView('renal');
       }
 
-      function openModal(id) {
-        document.getElementById(id).classList.add('open');
+      function jumpToRenalCard(renalId) {
+        setRightView('renal');
+        if (window.innerWidth < 1024) setMobileTab('renal');
+        state.collapsedRenalIds.delete(renalId);
+        renderRenalView();
+        requestAnimationFrame(() => {
+          const el = document.querySelector(`[data-renal-id="${CSS.escape(renalId)}"]`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.style.boxShadow = '0 0 0 2px var(--renal)';
+            setTimeout(() => { el.style.boxShadow = ''; }, 1400);
+          }
+        });
       }
-      function closeModal(id) {
-        document.getElementById(id).classList.remove('open');
-      }
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
       let toastTimer = null;
       function showToast(msg) {
@@ -2844,7 +2808,7 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
       }
 
       function updateSyncModalUI() {
@@ -2852,36 +2816,33 @@
         const stats = document.getElementById('syncStatsLine');
         document.getElementById('sheetIdInput').value = state.sheetId;
         document.getElementById('sheetOpenLink').href = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(state.sheetId)}/edit`;
-
-        if (state.syncSource === 'cloud') {
-          badge.textContent = 'Google Sheet 雲端已連線';
-          badge.className = 'badge badge-tcm';
-        } else {
-          badge.textContent = '離線內建完整資料庫';
-          badge.className = 'badge badge-ing';
-        }
-        const timeText = state.lastSyncAt ? ` · 最近同步：${state.lastSyncAt.toLocaleTimeString('zh-TW', { hour12: false })}` : '';
-        stats.textContent = `現役品項：${state.activeItems.length.toLocaleString()} 筆 · 歷史停用品項：${state.inactiveItems.length.toLocaleString()} 筆 · Micromedex 規則：${state.rules.length} 條${timeText}`;
+        badge.textContent = state.syncSource === 'cloud' ? '雲端已同步' : '離線內建庫';
+        badge.className = state.syncSource === 'cloud' ? 'badge badge-tcm' : 'badge badge-ing';
+        stats.textContent = `現役 ${state.activeItems.length.toLocaleString()} 品項 · ${state.rules.length} 交互規則 · ${state.renalRules.length} 腎調規則`;
       }
 
       function persistSession() {
         try {
           localStorage.setItem('hosp_ddi_order', JSON.stringify(state.orderCodes));
           localStorage.setItem('hosp_ddi_copyfmt', state.copyFormat);
+          localStorage.setItem('hosp_ddi_renalfmt', state.renalCopyFormat);
           localStorage.setItem('hosp_ddi_sheetid', state.sheetId);
         } catch (e) {}
       }
 
       function restoreSession() {
         const params = new URLSearchParams(window.location.search);
-        const urlSheetId = params.get('sheetId');
-        const savedSheetId = localStorage.getItem('hosp_ddi_sheetid');
-        state.sheetId = urlSheetId || savedSheetId || DEFAULT_SHEET_CONFIG.sheetId;
+        state.sheetId = params.get('sheetId') || localStorage.getItem('hosp_ddi_sheetid') || DEFAULT_SHEET_CONFIG.sheetId;
 
         const savedFmt = localStorage.getItem('hosp_ddi_copyfmt');
         if (savedFmt && ['his', 'full', 'bullet'].includes(savedFmt)) {
           state.copyFormat = savedFmt;
           document.getElementById('copyFormatSelect').value = savedFmt;
+        }
+        const savedRFmt = localStorage.getItem('hosp_ddi_renalfmt');
+        if (savedRFmt && ['his', 'full'].includes(savedRFmt)) {
+          state.renalCopyFormat = savedRFmt;
+          document.getElementById('renalCopyFormatSelect').value = savedRFmt;
         }
 
         const urlCodes = params.get('codes');
@@ -2891,13 +2852,12 @@
           try {
             const saved = JSON.parse(localStorage.getItem('hosp_ddi_order') || '[]');
             if (Array.isArray(saved)) {
-              state.orderCodes = saved.filter(c => state.itemByCode.has(String(c).toUpperCase())).map(c => String(c).toUpperCase());
+              state.orderCodes = saved.map(c => String(c).toUpperCase()).filter(c => state.itemByCode.has(c));
             }
           } catch (e) {}
         }
 
-        const savedTheme = localStorage.getItem('hosp_ddi_theme');
-        if (savedTheme === 'dark') {
+        if (localStorage.getItem('hosp_ddi_theme') === 'dark') {
           document.documentElement.classList.add('dark');
           document.getElementById('themeIcon').textContent = '☀️';
         }
@@ -2912,18 +2872,13 @@
         const q = input.value.trim();
         document.getElementById('btnClearSearch').classList.toggle('hidden', !q);
 
-        if (!q) {
-          dd.classList.remove('open');
-          state.searchMatches = [];
-          state.searchHighlightIdx = -1;
-          return;
-        }
+        if (!q) { dd.classList.remove('open'); state.searchMatches = []; state.searchHighlightIdx = -1; return; }
 
         state.searchMatches = searchFormulary(q, 28);
         state.searchHighlightIdx = state.searchMatches.length ? 0 : -1;
 
         if (!state.searchMatches.length) {
-          dd.innerHTML = `<div style="padding:12px;text-align:center;color:var(--text-muted);font-size:12.5px;">找不到「${escapeHtml(q)}」相關品項（可點選「含停用(S)」擴大搜尋）</div>`;
+          dd.innerHTML = `<div style="padding:12px;text-align:center;color:var(--text-muted);font-size:12.5px;">查無「${esc(q)}」（可點選「含停用(S)」擴大搜尋）</div>`;
           dd.classList.add('open');
           return;
         }
@@ -2931,19 +2886,20 @@
         dd.innerHTML = state.searchMatches.map((it, idx) => {
           const added = state.orderCodes.includes(it.code.toUpperCase());
           const hi = idx === state.searchHighlightIdx ? 'highlighted' : '';
-          const statusTag = it.status_code ? `<span class="badge ${it.status_code === 'S' ? 'badge-alert' : 'badge-warn'}">${escapeHtml(it.status_zh)}</span>` : '';
+          const statusTag = it.status_code ? `<span class="badge ${it.status_code === 'S' ? 'badge-alert' : 'badge-warn'}">${esc(it.status_zh)}</span>` : '';
           const tcmTag = it.category === '中藥品項' ? `<span class="badge badge-tcm">中藥</span>` : '';
+          const renTag = it.renal_ids && it.renal_ids.length ? `<span class="badge badge-renal">腎調</span>` : '';
           return `
-            <div class="search-item ${hi} ${added ? 'added' : ''}" data-pick-code="${escapeHtml(it.code)}" role="option">
+            <div class="search-item ${hi} ${added ? 'added' : ''}" data-pick-code="${esc(it.code)}" role="option">
               <div class="search-item-main">
                 <div class="search-item-top">
-                  <span class="code-pill">${escapeHtml(it.code)}</span>
-                  ${tcmTag}${statusTag}
-                  <span class="item-name">${escapeHtml(it.mdp_name || it.brand)}</span>
+                  <span class="code-pill">${esc(it.code)}</span>
+                  ${renTag}${tcmTag}${statusTag}
+                  <span class="item-name">${esc(it.mdp_name || it.brand)}</span>
                 </div>
-                <div class="item-sub">${escapeHtml(it.generic || it.brand)}</div>
+                <div class="item-sub">${esc(it.generic || it.brand)}</div>
               </div>
-              <span class="btn btn-xs ${added ? '' : 'btn-soft'}" style="pointer-events:none;">${added ? '已選' : '+ 加入'}</span>
+              <span class="btn btn-xs ${added ? '' : 'btn-soft'}" style="pointer-events:none;">${added ? '已選' : '+'}</span>
             </div>
           `;
         }).join('');
@@ -2957,6 +2913,20 @@
         const searchInput = document.getElementById('drugSearchInput');
         const dd = document.getElementById('searchDropdown');
 
+        // Global '/' shortcut to focus search on Desktop
+        document.addEventListener('keydown', (e) => {
+          if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            const tag = (document.activeElement && document.activeElement.tagName) || '';
+            if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
+              e.preventDefault();
+              searchInput.focus();
+            }
+          } else if (e.key === 'Escape') {
+            dd.classList.remove('open');
+            document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+          }
+        });
+
         searchInput.addEventListener('input', renderSearchDropdown);
         searchInput.addEventListener('focus', () => { if (searchInput.value.trim()) renderSearchDropdown(); });
         searchInput.addEventListener('keydown', (e) => {
@@ -2964,27 +2934,23 @@
           if (e.key === 'ArrowDown') {
             e.preventDefault();
             state.searchHighlightIdx = (state.searchHighlightIdx + 1) % state.searchMatches.length;
-            updateDropdownHighlight();
+            updateDropdownHi();
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
             state.searchHighlightIdx = (state.searchHighlightIdx - 1 + state.searchMatches.length) % state.searchMatches.length;
-            updateDropdownHighlight();
+            updateDropdownHi();
           } else if (e.key === 'Enter') {
             e.preventDefault();
             const pick = state.searchMatches[Math.max(0, state.searchHighlightIdx)];
-            if (pick) {
-              if (addDrugCode(pick.code)) {
-                searchInput.value = '';
-                renderSearchDropdown();
-                showToast(`已加入 [${pick.code}] ${pick.brand}`);
-              }
+            if (pick && addDrugCode(pick.code)) {
+              searchInput.value = '';
+              renderSearchDropdown();
+              showToast(`已加入 ${pick.code} ${pick.brand}`);
             }
-          } else if (e.key === 'Escape') {
-            dd.classList.remove('open');
           }
         });
 
-        function updateDropdownHighlight() {
+        function updateDropdownHi() {
           dd.querySelectorAll('.search-item').forEach((el, idx) => {
             el.classList.toggle('highlighted', idx === state.searchHighlightIdx);
             if (idx === state.searchHighlightIdx) el.scrollIntoView({ block: 'nearest' });
@@ -2998,12 +2964,11 @@
         dd.addEventListener('click', (e) => {
           const itemEl = e.target.closest('[data-pick-code]');
           if (!itemEl) return;
-          const code = itemEl.dataset.pickCode;
-          const it = state.itemByCode.get(code.toUpperCase());
-          if (addDrugCode(code)) {
+          const it = state.itemByCode.get(itemEl.dataset.pickCode.toUpperCase());
+          if (it && addDrugCode(it.code)) {
             searchInput.value = '';
             renderSearchDropdown();
-            showToast(`已加入 [${it.code}] ${it.brand}`);
+            showToast(`已加入 ${it.code} ${it.brand}`);
           }
         });
 
@@ -3013,7 +2978,6 @@
           searchInput.focus();
         });
 
-        // Formulary Scope Chips
         document.getElementById('formularyFilterRow').addEventListener('click', (e) => {
           const btn = e.target.closest('.chip');
           if (!btn) return;
@@ -3022,130 +2986,193 @@
           if (searchInput.value.trim()) renderSearchDropdown();
         });
 
-        // Order list remove
+        // Order list events (remove or jump to renal)
         document.getElementById('orderListContainer').addEventListener('click', (e) => {
           const rm = e.target.closest('[data-remove-code]');
-          if (rm) removeDrugCode(rm.dataset.removeCode);
+          if (rm) { removeDrugCode(rm.dataset.removeCode); return; }
+          const jr = e.target.closest('[data-jump-renal]');
+          if (jr) jumpToRenalCard(jr.dataset.jumpRenal);
         });
 
         document.getElementById('btnClearOrder').addEventListener('click', () => {
           state.orderCodes = [];
-          state.selectedResultIds.clear();
+          state.selectedDdiIds.clear();
+          state.selectedRenalIds.clear();
           state.sevFilter = 'ALL';
           evaluateOrder();
-          showToast('已清空目前處方醫囑');
+          showToast('已清空醫囑');
         });
 
-        // Right View Segmented Tabs
+        // Right Segmented Tabs & Mobile Bottom Nav
         document.querySelectorAll('#rightTopBar .seg-tab').forEach(btn => {
           btn.addEventListener('click', () => setRightView(btn.dataset.view));
         });
-
-        // Mobile Bottom Nav & Jump button
         document.querySelectorAll('.m-nav-btn').forEach(btn => {
           btn.addEventListener('click', () => setMobileTab(btn.dataset.mtab));
         });
-        document.getElementById('btnMobileJumpResults').addEventListener('click', () => setMobileTab('results'));
 
-        // KPI Filter Pills
+        // Expand/Collapse toggle
+        document.getElementById('btnToggleExpandAll').addEventListener('click', () => {
+          if (state.rightView === 'ddi') {
+            state._userToggledDdi = true;
+            state.compactDdi = !state.compactDdi;
+            state.collapsedDdiIds = state.compactDdi ? new Set(state.ddiResults.map(r => r.id)) : new Set();
+            renderDdiView();
+          } else if (state.rightView === 'renal') {
+            state._userToggledRenal = true;
+            state.compactRenal = !state.compactRenal;
+            state.collapsedRenalIds = state.compactRenal ? new Set(state.renalMatches.map(m => m.id)) : new Set();
+            renderRenalView();
+          }
+        });
+
+        // DDI KPI & Cards
         document.getElementById('kpiBar').addEventListener('click', (e) => {
           const pill = e.target.closest('.kpi-pill');
           if (!pill) return;
           state.sevFilter = pill.dataset.sev;
-          renderResults();
+          renderDdiView();
         });
 
-        // Expand/Collapse All
-        document.getElementById('btnToggleExpandAll').addEventListener('click', () => {
-          state._userToggledExpand = true;
-          state.compactCards = !state.compactCards;
-          if (state.compactCards) {
-            state.collapsedIds = new Set(state.ddiResults.map(r => r.id));
-          } else {
-            state.collapsedIds.clear();
-          }
-          renderResults();
-        });
-
-        // Results Card Delegation (Select, Copy One, Toggle Details, Preset Click)
         document.getElementById('ddiResultsList').addEventListener('click', (e) => {
-          const presetEl = e.target.closest('[data-preset-id]');
-          if (presetEl) {
-            const p = CLINICAL_PRESETS.find(x => x.id === presetEl.dataset.presetId);
-            if (p) loadPreset(p);
+          if (e.target.closest('[data-trigger-batch]')) { openBatchModal(); return; }
+          if (e.target.closest('[data-switch-renal]')) {
+            setRightView('renal');
+            if (window.innerWidth < 1024) setMobileTab('renal');
             return;
           }
-
           const copyBtn = e.target.closest('[data-copy-one]');
           if (copyBtn) {
             const r = state.ddiResults.find(x => x.id === copyBtn.dataset.copyOne);
             if (r) {
-              const txt = formatSingleResult(r, state.copyFormat);
-              copyTextToClipboard(txt, `✓ 已複製 [${r.drugA.code} × ${r.drugB.code}] 交互作用評估`);
+              copyText(formatSingleDdi(r, state.copyFormat), `已複製 ${r.drugA.code} × ${r.drugB.code}`);
               copyBtn.textContent = '✓ 已複製';
-              setTimeout(() => { copyBtn.textContent = '📋 複製'; }, 1400);
+              setTimeout(() => { copyBtn.textContent = '複製'; }, 1300);
             }
             return;
           }
-
           const togBtn = e.target.closest('[data-toggle-card]');
           if (togBtn) {
             const cid = togBtn.dataset.toggleCard;
-            if (state.collapsedIds.has(cid)) state.collapsedIds.delete(cid);
-            else state.collapsedIds.add(cid);
-            renderResults();
+            if (state.collapsedDdiIds.has(cid)) state.collapsedDdiIds.delete(cid);
+            else state.collapsedDdiIds.add(cid);
+            renderDdiView();
           }
         });
 
         document.getElementById('ddiResultsList').addEventListener('change', (e) => {
           const cb = e.target.closest('[data-select-ddi]');
           if (!cb) return;
-          const id = cb.dataset.selectDdi;
-          if (cb.checked) state.selectedResultIds.add(id);
-          else state.selectedResultIds.delete(id);
-          renderResults();
+          if (cb.checked) state.selectedDdiIds.add(cb.dataset.selectDdi);
+          else state.selectedDdiIds.delete(cb.dataset.selectDdi);
+          renderDdiView();
         });
 
-        // Copy Toolbar Actions
+        // DDI Copy Toolbar
         document.getElementById('cbSelectAll').addEventListener('change', (e) => {
-          const visible = state.sevFilter === 'ALL'
-            ? state.ddiResults
-            : state.ddiResults.filter(r => r.severity === state.sevFilter);
-          if (e.target.checked) visible.forEach(r => state.selectedResultIds.add(r.id));
-          else visible.forEach(r => state.selectedResultIds.delete(r.id));
-          renderResults();
+          const visible = state.sevFilter === 'ALL' ? state.ddiResults : state.ddiResults.filter(r => r.severity === state.sevFilter);
+          if (e.target.checked) visible.forEach(r => state.selectedDdiIds.add(r.id));
+          else visible.forEach(r => state.selectedDdiIds.delete(r.id));
+          renderDdiView();
         });
-
         document.getElementById('copyFormatSelect').addEventListener('change', (e) => {
           state.copyFormat = e.target.value;
           persistSession();
         });
-
         document.getElementById('btnCopySelected').addEventListener('click', () => {
-          const picked = state.ddiResults.filter(r => state.selectedResultIds.has(r.id));
-          if (!picked.length) return;
-          copyTextToClipboard(buildBatchCopyText(picked), `✓ 已複製所選 ${picked.length} 筆交互作用評估`);
+          const picked = state.ddiResults.filter(r => state.selectedDdiIds.has(r.id));
+          if (picked.length) copyText(buildDdiCopyText(picked), `已複製所選 ${picked.length} 筆交互評估`);
         });
-
         document.getElementById('btnCopyAll').addEventListener('click', () => {
-          const visible = state.sevFilter === 'ALL'
-            ? state.ddiResults
-            : state.ddiResults.filter(r => r.severity === state.sevFilter);
-          if (!visible.length) return;
-          copyTextToClipboard(buildBatchCopyText(visible), `✓ 已複製全部 ${visible.length} 筆交互作用評估`);
+          const visible = state.sevFilter === 'ALL' ? state.ddiResults : state.ddiResults.filter(r => r.severity === state.sevFilter);
+          if (visible.length) copyText(buildDdiCopyText(visible), `已複製全部 ${visible.length} 筆交互評估`);
+        });
+        document.getElementById('btnPreviewCopy').addEventListener('click', () => {
+          const target = state.selectedDdiIds.size > 0
+            ? state.ddiResults.filter(r => state.selectedDdiIds.has(r.id))
+            : state.ddiResults;
+          document.getElementById('copyPreviewTextarea').value = buildDdiCopyText(target);
+          openModal('modalCopyPreview');
         });
 
-        document.getElementById('btnPreviewCopy').addEventListener('click', () => {
-          const target = state.selectedResultIds.size > 0
-            ? state.ddiResults.filter(r => state.selectedResultIds.has(r.id))
-            : state.ddiResults;
-          document.getElementById('copyPreviewTextarea').value = buildBatchCopyText(target);
+        // Renal Filter & Cards
+        const renalInput = document.getElementById('patientRenalInput');
+        renalInput.addEventListener('input', () => {
+          state.patientRenalVal = renalInput.value.trim();
+          state.renalStage = 'ALL'; // auto-resolve from numeric input
+          renderRenalView();
+        });
+        document.getElementById('btnClearRenalVal').addEventListener('click', () => {
+          renalInput.value = '';
+          state.patientRenalVal = '';
+          state.renalStage = 'ALL';
+          renderRenalView();
+        });
+        document.getElementById('renalStageChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.stage-chip');
+          if (!chip) return;
+          state.renalStage = chip.dataset.stage;
+          if (state.renalStage === 'ALL' || state.renalStage === 'hd') {
+            renalInput.value = '';
+            state.patientRenalVal = '';
+          }
+          renderRenalView();
+        });
+
+        document.getElementById('renalResultsList').addEventListener('click', (e) => {
+          const copyBtn = e.target.closest('[data-copy-renal]');
+          if (copyBtn) {
+            const m = state.renalMatches.find(x => x.id === copyBtn.dataset.copyRenal);
+            if (m) {
+              copyText(formatSingleRenal(m, state.renalCopyFormat), `已複製 ${m.rule.drug_name} 腎調建議`);
+              copyBtn.textContent = '✓ 已複製';
+              setTimeout(() => { copyBtn.textContent = '複製'; }, 1300);
+            }
+            return;
+          }
+          const togBtn = e.target.closest('[data-toggle-renal]');
+          if (togBtn) {
+            const rid = togBtn.dataset.toggleRenal;
+            if (state.collapsedRenalIds.has(rid)) state.collapsedRenalIds.delete(rid);
+            else state.collapsedRenalIds.add(rid);
+            renderRenalView();
+          }
+        });
+
+        document.getElementById('renalResultsList').addEventListener('change', (e) => {
+          const cb = e.target.closest('[data-select-renal]');
+          if (!cb) return;
+          if (cb.checked) state.selectedRenalIds.add(cb.dataset.selectRenal);
+          else state.selectedRenalIds.delete(cb.dataset.selectRenal);
+          renderRenalView();
+        });
+
+        document.getElementById('cbRenalSelectAll').addEventListener('change', (e) => {
+          if (e.target.checked) state.renalMatches.forEach(m => state.selectedRenalIds.add(m.id));
+          else state.selectedRenalIds.clear();
+          renderRenalView();
+        });
+        document.getElementById('renalCopyFormatSelect').addEventListener('change', (e) => {
+          state.renalCopyFormat = e.target.value;
+          persistSession();
+        });
+        document.getElementById('btnRenalCopySelected').addEventListener('click', () => {
+          const picked = state.renalMatches.filter(m => state.selectedRenalIds.has(m.id));
+          if (picked.length) copyText(buildRenalCopyText(picked), `已複製所選 ${picked.length} 筆腎調建議`);
+        });
+        document.getElementById('btnRenalCopyAll').addEventListener('click', () => {
+          if (state.renalMatches.length) copyText(buildRenalCopyText(state.renalMatches), `已複製全部 ${state.renalMatches.length} 筆腎調建議`);
+        });
+        document.getElementById('btnRenalPreviewCopy').addEventListener('click', () => {
+          const target = state.selectedRenalIds.size > 0
+            ? state.renalMatches.filter(m => state.selectedRenalIds.has(m.id))
+            : state.renalMatches;
+          document.getElementById('copyPreviewTextarea').value = buildRenalCopyText(target);
           openModal('modalCopyPreview');
         });
 
         document.getElementById('btnCopyFromPreview').addEventListener('click', () => {
-          const txt = document.getElementById('copyPreviewTextarea').value;
-          copyTextToClipboard(txt, '✓ 已複製預覽視窗文字');
+          copyText(document.getElementById('copyPreviewTextarea').value, '已複製預覽文字');
           closeModal('modalCopyPreview');
         });
 
@@ -3155,9 +3182,9 @@
           if (!cell) return;
           const id = cell.dataset.jumpCard;
           state.sevFilter = 'ALL';
-          state.collapsedIds.delete(id);
-          setRightView('cards');
-          renderResults();
+          state.collapsedDdiIds.delete(id);
+          setRightView('ddi');
+          renderDdiView();
           requestAnimationFrame(() => {
             const el = document.querySelector(`[data-card-id="${CSS.escape(id)}"]`);
             if (el) {
@@ -3168,131 +3195,68 @@
           });
         });
 
-        // Library Tab Events
-        document.querySelectorAll('[data-lib]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.libMode = btn.dataset.lib;
-            document.querySelectorAll('[data-lib]').forEach(b => b.classList.toggle('active', b === btn));
-            renderLibrary();
-          });
-        });
-        document.getElementById('libSearchInput').addEventListener('input', (e) => {
-          state.libQuery = e.target.value;
-          renderLibrary();
-        });
-        document.getElementById('libSevFilter').addEventListener('change', (e) => {
-          state.libSev = e.target.value;
-          renderLibrary();
-        });
-        document.getElementById('libraryContent').addEventListener('click', (e) => {
-          const addBtn = e.target.closest('[data-lib-add]');
-          if (!addBtn) return;
-          const code = addBtn.dataset.libAdd;
-          const it = state.itemByCode.get(code.toUpperCase());
-          if (addDrugCode(code)) {
-            showToast(`已加入 [${it.code}] ${it.brand}`);
-            renderLibrary();
-          }
-        });
-
         // Batch Modal
-        document.getElementById('btnOpenBatch').addEventListener('click', () => {
+        function openBatchModal() {
           document.getElementById('batchPreview').innerHTML = '';
           openModal('modalBatch');
           setTimeout(() => document.getElementById('batchTextarea').focus(), 50);
-        });
-        document.getElementById('btnBatchFillSample').addEventListener('click', () => {
-          document.getElementById('batchTextarea').value = 'UWA01\nCOR03\nAB020\nREL08\nHE111';
-          updateBatchPreview();
-        });
-        document.getElementById('batchTextarea').addEventListener('input', updateBatchPreview);
-        function updateBatchPreview() {
+        }
+        document.getElementById('btnOpenBatch').addEventListener('click', openBatchModal);
+        document.getElementById('batchTextarea').addEventListener('input', () => {
           const raw = document.getElementById('batchTextarea').value;
           const box = document.getElementById('batchPreview');
           if (!raw.trim()) { box.innerHTML = ''; return; }
           const { matched, unmatched } = parseBatchText(raw);
           box.innerHTML = `
             <div style="font-size:12px;color:var(--text-secondary);">
-              <strong style="color:var(--ok);">成功比對 ${matched.length} 項：</strong>
-              ${matched.map(m => `<span class="code-pill" style="margin:2px;">${escapeHtml(m.item.code)} ${escapeHtml(m.item.brand.slice(0, 14))}</span>`).join('') || '無'}
+              <strong style="color:var(--ok);">比對成功 ${matched.length} 項：</strong>
+              ${matched.map(m => `<span class="code-pill" style="margin:2px;">${esc(m.item.code)} ${esc(m.item.brand.slice(0, 14))}</span>`).join('') || '無'}
             </div>
-            ${unmatched.length ? `<div style="font-size:12px;color:var(--sev-major);margin-top:4px;"><strong>未比對到 (${unmatched.length})：</strong>${escapeHtml(unmatched.join('、'))}</div>` : ''}
+            ${unmatched.length ? `<div style="font-size:12px;color:var(--sev-major);margin-top:4px;"><strong>未找到 (${unmatched.length})：</strong>${esc(unmatched.join('、'))}</div>` : ''}
           `;
-        }
+        });
         document.getElementById('btnBatchApply').addEventListener('click', () => {
-          const raw = document.getElementById('batchTextarea').value;
-          const { matched, unmatched } = parseBatchText(raw);
-          if (!matched.length) {
-            showToast('未比對到任何本院品項，請確認藥碼或品名');
-            return;
-          }
+          const { matched, unmatched } = parseBatchText(document.getElementById('batchTextarea').value);
+          if (!matched.length) { showToast('未比對到任何本院品項'); return; }
           let added = 0;
           for (const m of matched) {
             const up = m.item.code.toUpperCase();
-            if (!state.orderCodes.includes(up)) {
-              state.orderCodes.push(up);
-              added++;
-            }
+            if (!state.orderCodes.includes(up)) { state.orderCodes.push(up); added++; }
           }
+          document.getElementById('batchTextarea').value = '';
           evaluateOrder();
           closeModal('modalBatch');
-          if (window.innerWidth < 1024) setMobileTab('results');
-          showToast(`✓ 已批次加入 ${added} 項醫囑` + (unmatched.length ? `（${unmatched.length} 項未找到）` : ''));
-        });
-
-        // Presets Modal
-        document.getElementById('presetModalList').innerHTML = CLINICAL_PRESETS.map(p => `
-          <div class="preset-card" data-modal-preset="${escapeHtml(p.id)}">
-            <div class="preset-card-title">⚡ ${escapeHtml(p.title)}</div>
-            <div class="preset-card-desc">${escapeHtml(p.desc)}</div>
-          </div>
-        `).join('');
-        document.getElementById('btnOpenPresets').addEventListener('click', () => openModal('modalPresets'));
-        document.getElementById('presetModalList').addEventListener('click', (e) => {
-          const card = e.target.closest('[data-modal-preset]');
-          if (!card) return;
-          const p = CLINICAL_PRESETS.find(x => x.id === card.dataset.modalPreset);
-          if (p) loadPreset(p);
+          if (window.innerWidth < 1024) {
+            if (state.ddiResults.length > 0) setMobileTab('ddi');
+            else if (state.renalMatches.length > 0) setMobileTab('renal');
+          }
+          showToast(`已加入 ${added} 項醫囑` + (unmatched.length ? `（${unmatched.length} 項未找到）` : ''));
         });
 
         // Share Order URL
         document.getElementById('btnShareOrder').addEventListener('click', () => {
-          if (!state.orderCodes.length) {
-            showToast('請先加入至少 1 項藥品再複製分享連結');
-            return;
-          }
+          if (!state.orderCodes.length) return;
           const url = new URL(window.location.href);
           url.searchParams.set('codes', state.orderCodes.join(','));
-          copyTextToClipboard(url.toString(), '✓ 已複製目前處方比對網址');
+          copyText(url.toString(), '已複製處方分享連結');
         });
 
-        // Modals: Legend & Sync
+        // Legend & Sync Modals
         document.getElementById('btnLegend').addEventListener('click', () => openModal('modalLegend'));
-        document.getElementById('btnLegendRight').addEventListener('click', () => openModal('modalLegend'));
-        document.getElementById('btnSyncModal').addEventListener('click', () => {
-          updateSyncModalUI();
-          openModal('modalSync');
-        });
+        document.getElementById('btnSyncModal').addEventListener('click', () => { updateSyncModalUI(); openModal('modalSync'); });
         document.getElementById('btnSyncNow').addEventListener('click', () => {
-          const inputId = document.getElementById('sheetIdInput').value.trim();
-          if (inputId) {
-            state.sheetId = inputId;
-            persistSession();
-          }
+          const id = document.getElementById('sheetIdInput').value.trim();
+          if (id) { state.sheetId = id; persistSession(); }
           syncFromGoogleSheet(false);
         });
 
-        // Close modals via button or backdrop
         document.querySelectorAll('[data-close-modal]').forEach(b => {
           b.addEventListener('click', () => closeModal(b.dataset.closeModal));
         });
         document.querySelectorAll('.modal-backdrop').forEach(bd => {
-          bd.addEventListener('click', (e) => {
-            if (e.target === bd) bd.classList.remove('open');
-          });
+          bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
         });
 
-        // Theme toggle
         document.getElementById('btnTheme').addEventListener('click', () => {
           const isDark = document.documentElement.classList.toggle('dark');
           document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
@@ -3304,17 +3268,12 @@
       // 11. Boot
       // =========================================================================
       function init() {
-        if (window.__EMBEDDED_BUNDLE__) {
-          hydrateFromBundle(window.__EMBEDDED_BUNDLE__);
-        }
+        if (window.__EMBEDDED_BUNDLE__) hydrateFromBundle(window.__EMBEDDED_BUNDLE__);
         restoreSession();
         bindEvents();
         updateSyncModalUI();
         evaluateOrder();
-        // Attempt silent background sync with Google Sheet (uses offline bundle seamlessly if private)
-        if (navigator.onLine) {
-          syncFromGoogleSheet(true);
-        }
+        if (navigator.onLine) syncFromGoogleSheet(true);
       }
 
       init();
