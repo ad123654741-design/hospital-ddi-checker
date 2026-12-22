@@ -1422,6 +1422,171 @@
     .mono { font-family: var(--font-mono); }
     .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .mt-2 { margin-top: 8px; }
+
+    /* ==================== ENHANCED BATCH HIS PARSER MODAL ==================== */
+    .modal-box.modal-wide { max-width: 780px; }
+    .batch-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+    .batch-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .batch-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .batch-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11.5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .batch-stat-pill.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, var(--border)); }
+    .batch-stat-pill.warn { color: var(--sev-major); border-color: color-mix(in srgb, var(--sev-major) 35%, var(--border)); }
+    .batch-stat-pill.info { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+    .batch-actions-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .batch-list {
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .batch-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 8px;
+      align-items: center;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12px;
+    }
+    .batch-row:last-child { border-bottom: none; }
+    .batch-row.is-dup { opacity: 0.68; background: var(--bg-subtle); }
+    .batch-row.is-miss { background: color-mix(in srgb, var(--sev-major) 6%, var(--bg-surface)); }
+    .batch-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .batch-src-col { min-width: 0; }
+    .batch-src-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .batch-src-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+    }
+    .batch-self-badge {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: color-mix(in srgb, #f59e0b 18%, transparent);
+      color: #b45309;
+      border: 1px solid color-mix(in srgb, #f59e0b 40%, transparent);
+    }
+    [data-theme="dark"] .batch-self-badge { color: #fbbf24; }
+    .batch-dup-badge {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .batch-match-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .batch-match-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .batch-match-brand {
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .batch-cand-select {
+      width: 100%;
+      max-width: 100%;
+      font-size: 11.5px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+    }
+    .batch-miss-text {
+      color: var(--sev-major);
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+    .batch-foot-left {
+      margin-right: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+    .batch-foot-left label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    @media (max-width: 640px) {
+      .batch-row {
+        grid-template-columns: 22px minmax(0, 1fr);
+      }
+      .batch-match-col {
+        grid-column: 2;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1606,18 +1771,33 @@
 
   <!-- ==================== MODAL: BATCH ORDER PASTE ==================== -->
   <div id="modalBatch" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalBatchTitle">
-    <div class="modal-box">
+    <div class="modal-box modal-wide">
       <div class="modal-head">
-        <div class="modal-title" id="modalBatchTitle">批次貼上醫囑</div>
+        <div class="modal-title" id="modalBatchTitle">批次貼上醫囑（支援 HIS 原始文字自動撈藥）</div>
         <button type="button" class="remove-btn" data-close-modal="modalBatch" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
-        <textarea id="batchTextarea" class="textarea-box" placeholder="貼上藥碼、健保碼、商品名或學名（支援換行、逗號、分號或 Tab 分隔）"></textarea>
+        <div class="batch-hint">
+          可直接從 HIS 複製整段未整理醫囑貼上（自動濾除「處理中...」、民國/西元日期如 <code>115/12/22(48)</code>、<code>@自備藥</code> 標記、劑量與頻次），亦相容藥碼、健保碼、商品名或學名。
+        </div>
+        <textarea id="batchTextarea" class="textarea-box" style="min-height:145px;" placeholder="貼上 HIS 未整理醫囑文字（例如：115/12/22 Spirotone tab 25mg(Aldacton)(YL)  1 TAB QD），或藥碼／健保碼／藥名..."></textarea>
+        <div class="batch-toolbar">
+          <div id="batchStats" class="batch-stats"></div>
+          <div class="batch-actions-inline">
+            <button type="button" class="btn btn-xs" id="btnBatchSelectAll" style="display:none;">全選</button>
+            <button type="button" class="btn btn-xs" id="btnBatchSelectNone" style="display:none;">全不選</button>
+            <button type="button" class="btn btn-xs" id="btnBatchClear">清空文字</button>
+          </div>
+        </div>
         <div id="batchPreview" class="mt-2"></div>
       </div>
       <div class="modal-foot">
+        <div class="batch-foot-left">
+          <label><input type="radio" name="batchImportMode" value="append" checked> 附加至處方</label>
+          <label><input type="radio" name="batchImportMode" value="replace"> 取代目前處方</label>
+        </div>
         <button type="button" class="btn btn-sm" data-close-modal="modalBatch">取消</button>
-        <button type="button" class="btn btn-sm btn-primary" id="btnBatchApply">加入處方</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnBatchApply">匯入並檢核</button>
       </div>
     </div>
   </div>
@@ -2328,27 +2508,268 @@
         return scored.slice(0, limit).map(s => s.item);
       }
 
-      function parseBatchText(raw) {
-        const lines = raw.split(/[\r\n,;，；\t]+/).map(s => s.trim()).filter(Boolean);
-        const matched = [], unmatched = [], seen = new Set();
-        for (const token of lines) {
-          const up = token.toUpperCase();
-          let found = state.itemByCode.get(up)
-            || state.activeItems.find(it => it.nhi_code.toUpperCase() === up)
-            || state.inactiveItems.find(it => it.nhi_code.toUpperCase() === up);
-          if (!found) {
-            const low = token.toLowerCase();
-            found = state.activeItems.find(it => it.brand.toLowerCase() === low || it.mdp_name.toLowerCase() === low)
-              || state.activeItems.find(it => it._haystack.includes(low))
-              || state.inactiveItems.find(it => it._haystack.includes(low));
+      const HIS_UNIT_RE_SRC = '(?:TAB|CAP|VIAL|AMP|BOT|TUB|TUBE|PILL|EA|U|IU|UNIT|ML|CC|MG|G|GM|MCG|UG|PACK|PKT|PKG|BAG|SYR|SYRI|PEN|PATCH|SUPP|DROP|GTT|PUFF|DOSE|SACHET|BOX|SET|PC|PCS|CAN|CART|顆|粒|錠|膠囊|瓶|支|管|條|包|片|滴|公撮|毫升|克)';
+      const HIS_FREQ_RE_SRC = '(?:Q\\d+H(?:PRN)?|QD(?:AC|PC|PRN)?|BID(?:AC|PC|&HS|PRN)?|TID(?:AC|PC|&HS|PRN)?|QID(?:AC|PC|PRN)?|HS(?:PRN)?|PRN|STAT|ST|ONCE|QW|BIW|TIW|QOD|AC|PC|ASORDER|QN|QM|Q\\d+D)(?:[&+/][A-Z0-9]+)*';
+      const HIS_SIG_RE = new RegExp('(?:\\s{2,}|\\s+)(\\d+(?:\\.\\d+)?(?:/\\d+(?:\\.\\d+)?)?)\\s*(' + HIS_UNIT_RE_SRC + ')\\s+(' + HIS_FREQ_RE_SRC + ')\\s*$', 'i');
+      const HIS_UNIT_GROUPS = {
+        TAB: 'oral_solid', CAP: 'oral_solid', PILL: 'oral_solid', TAP: 'oral_solid', '顆': 'oral_solid', '粒': 'oral_solid', '錠': 'oral_solid', '膠囊': 'oral_solid',
+        VIAL: 'inj', AMP: 'inj', SYRI: 'inj', SYR: 'inj', BAG: 'inj',
+        BOT: 'liquid_or_bot', ML: 'liquid_or_bot', CC: 'liquid_or_bot', '瓶': 'liquid_or_bot',
+        TUB: 'topical', TUBE: 'topical', '條': 'topical', '管': 'topical',
+        U: 'insulin_u', IU: 'insulin_u', UNIT: 'insulin_u',
+        EA: 'ea', PACK: 'pack', PKG: 'pack', PKT: 'pack', '包': 'pack'
+      };
+      const DRUG_STOP_TOKENS = new Set(['tab', 'tabs', 'cap', 'caps', 'fc', 'sc', 'ec', 'sr', 'xr', 'er', 'cr', 'od', 'inj', 'soln', 'oph', 'oint', 'supp', 'drop', 'drops', 'eye', 'inh', 'yl', 'for', 'iv', 'im', 'po']);
+
+      function normalizeDrugName(str) {
+        if (!str) return '';
+        let out = '';
+        for (let i = 0; i < str.length; i++) {
+          const code = str.charCodeAt(i);
+          if (code >= 0xFF01 && code <= 0xFF5E) out += String.fromCharCode(code - 0xFEE0);
+          else if (code === 0x3000) out += ' ';
+          else out += str[i];
+        }
+        return out
+          .toLowerCase()
+          .replace(/(?:停產|停用|缺貨|公藥|換廠|管制|管一|管二|管三|管四)/g, '')
+          .replace(/[★☆◆◇●○▲△※*＊]/g, ' ')
+          .replace(/[(\[（【](?:yl|高|針|針劑|瀉|消腫|類固醇|管四|管三|管二|管一|自備藥)[)\]）】]/g, ' ')
+          .replace(/-yl\b/g, ' ')
+          .replace(/\byl\b/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function compactAlnum(str) {
+        return normalizeDrugName(str).replace(/[^a-z0-9\u4e00-\u9fff]+/g, '');
+      }
+
+      function extractDrugTokens(str) {
+        const ns = normalizeDrugName(str);
+        const raw = ns.match(/[a-z]+(?:-[a-z]+)?|\d+(?:\.\d+)?(?:mg|mcg|ug|ml|cc|g|gm|iu|u|%)?|\d+(?:\.\d+)?|[\u4e00-\u9fff]{2,}/g) || [];
+        const keys = raw.filter(t => !DRUG_STOP_TOKENS.has(t) && t.length >= 2);
+        return { raw, keys };
+      }
+
+      function parseRawHisLine(line) {
+        let s = String(line || '').trim();
+        let orderDate = '';
+        let isSelfBrought = false;
+        let doseUnit = '';
+        let sig = '';
+
+        // Strip leading status markers or numbering
+        s = s.replace(/^(?:處理中|載入中|讀取中)[\.。…\s]*/i, '').trim();
+        s = s.replace(/^\d+[\.、)]\s+(?=[A-Za-z\u4e00-\u9fff@(\[*])/, '').trim();
+
+        // Strip leading ROC / Gregorian date with optional (48)/(24)
+        const dateM = s.match(/^(\d{2,4}[\/-]\d{1,2}[\/-]\d{1,2})(?:\(\d+\))?\s+/);
+        if (dateM) {
+          orderDate = dateM[1];
+          s = s.slice(dateM[0].length).trim();
+        }
+
+        // Detect and strip @自備藥 / 自備藥
+        if (/^@?自備藥\s*/.test(s)) {
+          isSelfBrought = true;
+          s = s.replace(/^@?自備藥\s*/, '').trim();
+        }
+
+        // Detect and strip trailing dose + unit + frequency
+        const sigM = s.match(HIS_SIG_RE);
+        if (sigM) {
+          doseUnit = sigM[2].toUpperCase();
+          sig = `${sigM[1]} ${doseUnit} ${sigM[3].toUpperCase()}`;
+          s = s.slice(0, sigM.index).trim();
+        }
+
+        return { rawLine: line, cleanName: s, orderDate, isSelfBrought, doseUnit, sig };
+      }
+
+      function isItemInjection(it, bmRawLower) {
+        const u = (it.unit || '').toUpperCase();
+        const cat = it.category || '';
+        return u === 'AMP' || u === 'VIAL' || u === 'SYRI' || cat.includes('針劑') || /\binj\b|\[針/.test(bmRawLower);
+      }
+
+      function matchFormularyCandidates(cleanName, doseUnit) {
+        const trimmed = String(cleanName || '').trim();
+        if (!trimmed) return [];
+        const up = trimmed.toUpperCase();
+
+        // 1. Exact hospital code or NHI code
+        const exactCode = state.itemByCode.get(up);
+        if (exactCode) return [{ item: exactCode, score: 1000, kind: 'exact_code' }];
+        for (const pool of [state.activeItems, state.inactiveItems]) {
+          const nhiHit = pool.find(it => it.nhi_code && it.nhi_code.toUpperCase() === up);
+          if (nhiHit) return [{ item: nhiHit, score: 990, kind: 'exact_nhi' }];
+        }
+
+        // 2. Exact lowercase brand / mdp_name
+        const low = trimmed.toLowerCase();
+        for (let p = 0; p < 2; p++) {
+          const pool = p === 0 ? state.activeItems : state.inactiveItems;
+          const hit = pool.find(it => (it.brand || '').toLowerCase().trim() === low || (it.mdp_name || '').toLowerCase().trim() === low);
+          if (hit) return [{ item: hit, score: 960 - p * 60, kind: 'exact_name' }];
+        }
+
+        // 3. Normalized compact exact match (handles 停產(YL) vs (YL), full-width ％, spacing)
+        const qComp = compactAlnum(trimmed);
+        if (qComp.length >= 3) {
+          const compHits = [];
+          for (let p = 0; p < 2; p++) {
+            const pool = p === 0 ? state.activeItems : state.inactiveItems;
+            for (const it of pool) {
+              const bComp = compactAlnum(it.brand);
+              const mComp = compactAlnum(it.mdp_name);
+              if (qComp === bComp || qComp === mComp) {
+                compHits.push({ item: it, score: 920 - p * 70, kind: 'norm_exact' });
+              }
+            }
           }
-          if (found) {
-            if (!seen.has(found.code)) { seen.add(found.code); matched.push({ token, item: found }); }
-          } else {
-            unmatched.push(token);
+          if (compHits.length) {
+            compHits.sort((a, b) => b.score - a.score);
+            return compHits.slice(0, 6);
           }
         }
-        return { matched, unmatched };
+
+        // 4. Weighted token + strength + dosage-form scoring
+        const { keys: keyToks } = extractDrugTokens(trimmed);
+        if (!keyToks.length) return [];
+        const qNorm = normalizeDrugName(trimmed);
+        const strengths = (qNorm.match(/\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?\s*(?:mg|mcg|ug|ml|cc|g|gm|iu|%)/g) || []).map(x => x.replace(/\s+/g, ''));
+        const alphaToks = keyToks.filter(t => /[a-z]/.test(t) && !/^\d/.test(t));
+        const primaryWord = alphaToks[0] || keyToks[0] || '';
+        const primaryWordRe = primaryWord ? new RegExp('(?:^|[^a-z])' + primaryWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:[^a-z]|$)') : null;
+        const qUnitUp = (doseUnit || '').toUpperCase();
+        const qUnitGrp = HIS_UNIT_GROUPS[qUnitUp] || '';
+
+        const scored = [];
+        for (let p = 0; p < 2; p++) {
+          const pool = p === 0 ? state.activeItems : state.inactiveItems;
+          for (const it of pool) {
+            const bmRaw = `${it.brand || ''} ${it.mdp_name || ''}`;
+            const bmRawLower = bmRaw.toLowerCase();
+            const bmNorm = normalizeDrugName(bmRaw);
+            const genNorm = normalizeDrugName(`${it.generic || ''} ${(it.ingredients || []).join(' ')}`);
+
+            let matchedKeys = 0;
+            let score = 0;
+            for (const t of keyToks) {
+              if (bmNorm.includes(t)) { score += 35; matchedKeys++; }
+              else if (genNorm.includes(t)) { score += 20; matchedKeys++; }
+            }
+            if (matchedKeys === 0) continue;
+
+            if (primaryWord) {
+              if (primaryWordRe && primaryWordRe.test(bmNorm)) score += 140;
+              else if (bmNorm.includes(primaryWord)) score += 100;
+              else if (genNorm.includes(primaryWord)) score += 75;
+            }
+
+            if (qComp.length >= 4 && compactAlnum(bmRaw).includes(qComp)) {
+              score += 55;
+            }
+
+            score += Math.round((matchedKeys / keyToks.length) * 80);
+
+            // Strength matching
+            if (strengths.length) {
+              const bmNoSpace = bmNorm.replace(/\s+/g, '');
+              for (const st of strengths) {
+                if (bmNoSpace.includes(st)) score += 65;
+                else score -= 35;
+              }
+            }
+
+            // Dosage form / unit disambiguation (e.g., Methycobal 500mcg 1 CAP -> CAP over INJ)
+            if (qUnitUp) {
+              const itUnit = (it.unit || '').toUpperCase();
+              const itIsInj = isItemInjection(it, bmRawLower);
+              const itIsOral = itUnit === 'TAB' || itUnit === 'CAP' || itUnit === 'PILL' || (it.category || '').includes('口服');
+              if (itUnit === qUnitUp) {
+                score += 95;
+              } else if (qUnitGrp && HIS_UNIT_GROUPS[itUnit] === qUnitGrp) {
+                score += 55;
+              }
+              if (qUnitGrp === 'oral_solid' && itIsInj) score -= 180;
+              if (qUnitGrp === 'inj' && itIsOral && !itIsInj) score -= 150;
+            }
+
+            // Prefer active formulary items
+            if (p === 1) score -= 100;
+
+            if (score >= 105) {
+              scored.push({ item: it, score, kind: 'fuzzy' });
+            }
+          }
+        }
+
+        scored.sort((a, b) => b.score - a.score || (a.item.brand || '').length - (b.item.brand || '').length);
+        const out = [];
+        const seenCodes = new Set();
+        for (const s of scored) {
+          if (!seenCodes.has(s.item.code)) {
+            seenCodes.add(s.item.code);
+            out.push(s);
+          }
+          if (out.length >= 6) break;
+        }
+        return out;
+      }
+
+      function parseBatchText(raw) {
+        const rawLines = String(raw || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const entries = [];
+        for (const line of rawLines) {
+          const looksLikeHis = /^(?:處理中|載入中|讀取中)|^\d{2,4}[\/-]\d{1,2}[\/-]\d{1,2}|@?自備藥/.test(line) || HIS_SIG_RE.test(line);
+          if (looksLikeHis) {
+            entries.push(parseRawHisLine(line));
+          } else {
+            const parts = line.split(/[,;，；\t]+/).map(s => s.trim()).filter(Boolean);
+            for (const part of parts) {
+              entries.push(parseRawHisLine(part));
+            }
+          }
+        }
+
+        const rows = [];
+        const matched = [];
+        const unmatched = [];
+        const seen = new Set();
+
+        entries.forEach((entry, idx) => {
+          if (!entry.cleanName) return;
+          const candidates = matchFormularyCandidates(entry.cleanName, entry.doseUnit);
+          const top = candidates.length ? candidates[0].item : null;
+          let isDuplicate = false;
+          if (top) {
+            if (seen.has(top.code)) {
+              isDuplicate = true;
+            } else {
+              seen.add(top.code);
+              matched.push({ token: entry.cleanName, item: top });
+            }
+          } else {
+            unmatched.push(entry.cleanName);
+          }
+          rows.push({
+            id: idx,
+            rawLine: entry.rawLine,
+            cleanName: entry.cleanName,
+            orderDate: entry.orderDate,
+            isSelfBrought: entry.isSelfBrought,
+            doseUnit: entry.doseUnit,
+            sig: entry.sig,
+            candidates,
+            selectedCode: top ? top.code : '',
+            checked: Boolean(top && !isDuplicate),
+            isDuplicate
+          });
+        });
+
+        return { rows, matched, unmatched };
       }
 
       function addDrugCode(code) {
@@ -3195,42 +3616,197 @@
           });
         });
 
-        // Batch Modal
+        // Batch Modal (Smart HIS Parser + Interactive Candidate Selection)
+        let batchParsedRows = [];
+
+        function updateBatchSummaryAndButton() {
+          const statsEl = document.getElementById('batchStats');
+          const applyBtn = document.getElementById('btnBatchApply');
+          const selAllBtn = document.getElementById('btnBatchSelectAll');
+          const selNoneBtn = document.getElementById('btnBatchSelectNone');
+
+          if (!batchParsedRows.length) {
+            statsEl.innerHTML = '';
+            selAllBtn.style.display = 'none';
+            selNoneBtn.style.display = 'none';
+            applyBtn.textContent = '匯入並檢核';
+            return;
+          }
+
+          selAllBtn.style.display = '';
+          selNoneBtn.style.display = '';
+
+          const matchedCount = batchParsedRows.filter(r => r.selectedCode).length;
+          const missCount = batchParsedRows.filter(r => !r.selectedCode).length;
+          const dupCount = batchParsedRows.filter(r => r.isDuplicate).length;
+          const selectedUnique = new Set(
+            batchParsedRows.filter(r => r.checked && r.selectedCode).map(r => r.selectedCode.toUpperCase())
+          );
+
+          statsEl.innerHTML = `
+            <span class="batch-stat-pill info">解析 ${batchParsedRows.length} 筆</span>
+            <span class="batch-stat-pill ok">比對成功 ${matchedCount}</span>
+            ${dupCount ? `<span class="batch-stat-pill">重複 ${dupCount}</span>` : ''}
+            ${missCount ? `<span class="batch-stat-pill warn">未比對 ${missCount}</span>` : ''}
+          `;
+          applyBtn.textContent = selectedUnique.size ? `匯入已選 (${selectedUnique.size} 項) 並檢核` : '匯入並檢核';
+        }
+
+        function renderBatchPreview() {
+          const box = document.getElementById('batchPreview');
+          if (!batchParsedRows.length) {
+            box.innerHTML = '';
+            updateBatchSummaryAndButton();
+            return;
+          }
+
+          const rowsHtml = batchParsedRows.map(row => {
+            const hasMatch = Boolean(row.selectedCode);
+            const selectedItem = hasMatch ? state.itemByCode.get(row.selectedCode.toUpperCase()) : null;
+            const rowCls = !hasMatch ? 'batch-row is-miss' : (row.isDuplicate ? 'batch-row is-dup' : 'batch-row');
+            const metaParts = [];
+            if (row.orderDate) metaParts.push(row.orderDate);
+            if (row.sig) metaParts.push(row.sig);
+
+            let rightColHtml = '';
+            if (row.candidates.length > 1) {
+              const opts = row.candidates.map(c => {
+                const statusTag = c.item.status_code ? ` [${c.item.status_zh}]` : '';
+                const sel = c.item.code === row.selectedCode ? ' selected' : '';
+                return `<option value="${esc(c.item.code)}"${sel}>${esc(c.item.code)} · ${esc(c.item.brand)} (${esc(c.item.unit || '-')})${esc(statusTag)}</option>`;
+              }).join('');
+              rightColHtml = `
+                <select class="batch-cand-select" data-batch-select="${row.id}" aria-label="切換比對品項">${opts}</select>
+              `;
+            } else if (selectedItem) {
+              const statusTag = selectedItem.status_code ? `<span class="batch-dup-badge">${esc(selectedItem.status_zh)}</span>` : '';
+              rightColHtml = `
+                <div class="batch-match-main">
+                  <span class="code-pill">${esc(selectedItem.code)}</span>
+                  <span class="batch-match-brand">${esc(selectedItem.brand)}</span>
+                  ${statusTag}
+                </div>
+              `;
+            } else {
+              rightColHtml = `<div class="batch-miss-text">未比對到本院品項（可手動於主畫面搜尋加入）</div>`;
+            }
+
+            return `
+              <div class="${rowCls}">
+                <div>
+                  <input type="checkbox" data-batch-check="${row.id}" ${row.checked ? 'checked' : ''} ${!hasMatch ? 'disabled' : ''} aria-label="選取此筆藥品">
+                </div>
+                <div class="batch-src-col">
+                  <div class="batch-src-name">
+                    ${row.isSelfBrought ? '<span class="batch-self-badge">@自備藥</span>' : ''}
+                    ${row.isDuplicate ? '<span class="batch-dup-badge">重複</span>' : ''}
+                    <span>${esc(row.cleanName)}</span>
+                  </div>
+                  ${metaParts.length ? `<div class="batch-src-meta">${esc(metaParts.join(' · '))}</div>` : ''}
+                </div>
+                <div class="batch-match-col">${rightColHtml}</div>
+              </div>
+            `;
+          }).join('');
+
+          box.innerHTML = `<div class="batch-list">${rowsHtml}</div>`;
+          updateBatchSummaryAndButton();
+        }
+
+        function runBatchParseFromTextarea() {
+          const raw = document.getElementById('batchTextarea').value;
+          if (!raw.trim()) {
+            batchParsedRows = [];
+            renderBatchPreview();
+            return;
+          }
+          const { rows } = parseBatchText(raw);
+          batchParsedRows = rows;
+          renderBatchPreview();
+        }
+
         function openBatchModal() {
-          document.getElementById('batchPreview').innerHTML = '';
+          runBatchParseFromTextarea();
           openModal('modalBatch');
           setTimeout(() => document.getElementById('batchTextarea').focus(), 50);
         }
+
         document.getElementById('btnOpenBatch').addEventListener('click', openBatchModal);
-        document.getElementById('batchTextarea').addEventListener('input', () => {
-          const raw = document.getElementById('batchTextarea').value;
-          const box = document.getElementById('batchPreview');
-          if (!raw.trim()) { box.innerHTML = ''; return; }
-          const { matched, unmatched } = parseBatchText(raw);
-          box.innerHTML = `
-            <div style="font-size:12px;color:var(--text-secondary);">
-              <strong style="color:var(--ok);">比對成功 ${matched.length} 項：</strong>
-              ${matched.map(m => `<span class="code-pill" style="margin:2px;">${esc(m.item.code)} ${esc(m.item.brand.slice(0, 14))}</span>`).join('') || '無'}
-            </div>
-            ${unmatched.length ? `<div style="font-size:12px;color:var(--sev-major);margin-top:4px;"><strong>未找到 (${unmatched.length})：</strong>${esc(unmatched.join('、'))}</div>` : ''}
-          `;
-        });
-        document.getElementById('btnBatchApply').addEventListener('click', () => {
-          const { matched, unmatched } = parseBatchText(document.getElementById('batchTextarea').value);
-          if (!matched.length) { showToast('未比對到任何本院品項'); return; }
-          let added = 0;
-          for (const m of matched) {
-            const up = m.item.code.toUpperCase();
-            if (!state.orderCodes.includes(up)) { state.orderCodes.push(up); added++; }
+        document.getElementById('batchTextarea').addEventListener('input', runBatchParseFromTextarea);
+
+        document.getElementById('batchPreview').addEventListener('change', (e) => {
+          const chk = e.target.closest('[data-batch-check]');
+          if (chk) {
+            const id = Number(chk.getAttribute('data-batch-check'));
+            const row = batchParsedRows.find(r => r.id === id);
+            if (row) {
+              row.checked = chk.checked;
+              updateBatchSummaryAndButton();
+            }
+            return;
           }
+          const sel = e.target.closest('[data-batch-select]');
+          if (sel) {
+            const id = Number(sel.getAttribute('data-batch-select'));
+            const row = batchParsedRows.find(r => r.id === id);
+            if (row) {
+              row.selectedCode = sel.value;
+              row.checked = true;
+              updateBatchSummaryAndButton();
+            }
+          }
+        });
+
+        document.getElementById('btnBatchSelectAll').addEventListener('click', () => {
+          batchParsedRows.forEach(r => { if (r.selectedCode && !r.isDuplicate) r.checked = true; });
+          renderBatchPreview();
+        });
+        document.getElementById('btnBatchSelectNone').addEventListener('click', () => {
+          batchParsedRows.forEach(r => { r.checked = false; });
+          renderBatchPreview();
+        });
+        document.getElementById('btnBatchClear').addEventListener('click', () => {
           document.getElementById('batchTextarea').value = '';
+          batchParsedRows = [];
+          renderBatchPreview();
+          document.getElementById('batchTextarea').focus();
+        });
+
+        document.getElementById('btnBatchApply').addEventListener('click', () => {
+          const selectedCodes = [];
+          const seen = new Set();
+          for (const r of batchParsedRows) {
+            if (r.checked && r.selectedCode) {
+              const up = r.selectedCode.toUpperCase();
+              if (!seen.has(up)) { seen.add(up); selectedCodes.push(up); }
+            }
+          }
+          if (!selectedCodes.length) { showToast('請先貼上並勾選至少一項比對成功的藥品'); return; }
+
+          const modeEl = document.querySelector('input[name="batchImportMode"]:checked');
+          const mode = modeEl ? modeEl.value : 'append';
+          let added = 0;
+          if (mode === 'replace') {
+            state.orderCodes = [...selectedCodes];
+            added = selectedCodes.length;
+          } else {
+            for (const up of selectedCodes) {
+              if (!state.orderCodes.includes(up)) { state.orderCodes.push(up); added++; }
+            }
+          }
+
+          const missCount = batchParsedRows.filter(r => !r.selectedCode).length;
+          document.getElementById('batchTextarea').value = '';
+          batchParsedRows = [];
+          renderBatchPreview();
           evaluateOrder();
           closeModal('modalBatch');
           if (window.innerWidth < 1024) {
             if (state.ddiResults.length > 0) setMobileTab('ddi');
             else if (state.renalMatches.length > 0) setMobileTab('renal');
           }
-          showToast(`已加入 ${added} 項醫囑` + (unmatched.length ? `（${unmatched.length} 項未找到）` : ''));
+          const actionLabel = mode === 'replace' ? '已取代並匯入' : '已加入';
+          showToast(`${actionLabel} ${added} 項醫囑` + (missCount ? `（${missCount} 項未比對）` : ''));
         });
 
         // Share Order URL
