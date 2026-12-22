@@ -80,13 +80,13 @@ $renalRules = @(
 
   # ======================== 內分泌 / 糖尿病 (Endocrine & Diabetes) ========================
   (New-RenalRule 'REN-006' 'Metformin (庫魯化 / 含 Metformin 複方)' '\bmetformin\b|\bglucophage\b|\bc\.t\.l\.|\btrajenta duo\b|\bjardiance duo\b|\bsita-x\b|\bjanumet\b|\bamamet\b|\bglimet\b|\bamaryl m\b|\blodiglit\b|\bactosmet\b|\bxigduo\b' '內分泌/代謝' 'eGFR' 'High' 'eGFR <30 禁用／30–44 減半' `
-    'eGFR ≥60: 500–850 mg BID–TID（最大 2550 mg/日；XR 劑型最大 2000 mg/日）' `
+    'eGFR ≥60: 500–850 mg BID–TID（一般劑型每日最高劑量 3000 mg；XR 緩釋劑型最大 2000 mg/日）' `
     'eGFR 45–59: 可維持原劑量（建議每日 ≤2000 mg），每 3–6 個月追蹤 eGFR' `
     'eGFR 30–44: 不建議新起始使用！若原本已使用，應將劑量減半（最大上限 1000 mg/日），並每 3 個月監測腎功能' `
     'eGFR <30: 絕對禁止使用！（高風險引發致命性乳酸中毒）' `
     'eGFR <15: 絕對禁止使用' `
     '禁忌用於血液透析患者。' `
-    '含 Metformin 複方錠（Jardiance DUO、Trajenta DUO、Sita-X、Amamet、Glimet、Lodiglit）均須同步遵守此規範！急性脫水、敗血症、缺氧或顯影劑檢查時應暫停。' 'KDIGO 2024 / ADA 2025 / FDA Label'),
+    '含 Metformin 複方錠（Jardiance DUO、Trajenta DUO、Sita-X、Amamet、Glimet、Lodiglit）均須同步遵守此規範！急性脫水、敗血症、缺氧或顯影劑檢查時應暫停。' 'TFDA 台灣仿單 / KDIGO 2024 / ADA 2025'),
 
   (New-RenalRule 'REN-007' 'Sitagliptin (Januvia / Sita-X)' '\bsitagliptin\b|\bjanuvia\b|\bsita-x\b|\bjanumet\b' '內分泌/代謝' 'eGFR' 'Standard' 'eGFR <45 需減量' `
     'eGFR ≥45: 100 mg QD' `
