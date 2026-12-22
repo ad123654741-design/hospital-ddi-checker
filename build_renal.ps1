@@ -902,7 +902,512 @@ $renalRules = @(
     'eGFR <30: 高風險顯影劑腎病變 (CI-AKI)！強烈建議檢查前後給予等張生理食鹽水靜脈水化 (1 mL/kg/hr×6–12h)、停用 NSAIDs/Metformin，並於 48–72 小時複驗 SCr' `
     'eGFR <15 (未透析): 嚴格評估替代無顯影檢查（如 MRI/超音波）；若必做須充分水化與腎臟科會診' `
     'HD: 無須為移除顯影劑而額外緊急加洗透析（按原定排程透析即可），但尚存殘餘腎功能者仍須留意保護。' `
-    '依 ACR 指引：靜脈注射低滲/等滲顯影劑於 eGFR <30 風險顯著升高，請一併核對 Metformin 停藥 48 小時規範！' 'ACR Manual on Contrast Media 2024 / KDIGO')
+    '依 ACR 指引：靜脈注射低滲/等滲顯影劑於 eGFR <30 風險顯著升高，請一併核對 Metformin 停藥 48 小時規範！' 'ACR Manual on Contrast Media 2024 / KDIGO'),
+
+  # ======================== 全面品項清查補齊 (REN-097 ~ REN-148) ========================
+  (New-RenalRule 'REN-097' 'Silodosin (Urief 優列扶 4mg)' '\bsilodosin\b|\burief\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'High' 'CrCl 30–50 減半／<30 禁忌' `
+    'CrCl ≥50: 4 mg BID 隨餐服用（台灣仿單；美 FDA 8 mg QD 隨餐）' `
+    'CrCl ≥50: 無須調整 (4 mg BID 隨餐)' `
+    'CrCl 30–50: 劑量減半為 4 mg QD（或 2 mg BID）隨餐服用，留意姿勢性低血壓與頭暈' `
+    'CrCl <30: 【絕對禁忌使用 (Contraindicated)！】腎功能重度不全使血中暴露量上升逾 3 倍，極易引發嚴重姿勢性低血壓與暈厥' `
+    'CrCl <15: 絕對禁止使用' `
+    '禁忌用於血液透析患者。' `
+    'CrCl <30 之攝護腺肥大 (BPH) 患者請改選無須依腎功能調整之 Tamsulosin (Tamso / Alfatam)！' 'TFDA 台灣仿單 / FDA Label / Lexicomp'),
+
+  (New-RenalRule 'REN-098' 'Alfuzosin (Xatral XL 10mg 扎特)' '\balfuzosin\b|\bxatral\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'Standard' 'CrCl <30 慎用／部分指引避免' `
+    'CrCl ≥30: 10 mg QD 飯後整粒吞服（不可磨粉或咬碎）' `
+    'CrCl ≥30: 無須調整' `
+    'CrCl 30–49: 10 mg QD（留意血壓變化）' `
+    'CrCl <30: 血中濃度上升約 50%，台灣/歐盟仿單建議「不建議使用」或極度慎用（FDA 標示慎用），BPH 治療建議優先改選 Tamsulosin' `
+    'CrCl <15: 避免使用' `
+    '不建議用於血液透析患者。' `
+    '同時留意重度肝功能不全 (Child-Pugh B/C) 與併用強效 CYP3A4 抑制劑屬絕對禁忌。' 'TFDA 仿單 / EMA SmPC / FDA Label'),
+
+  (New-RenalRule 'REN-099' 'Lercanidipine (Zanidip 10mg 利壓)' '\blercanidipine\b|\bzanidip\b' '心血管/利尿劑' 'CrCl' 'High' 'CrCl <30 仿單禁忌使用' `
+    'CrCl ≥30: 10 mg QD 飯前至少 15 分鐘服用（可增至 20 mg QD）' `
+    'CrCl ≥30: 無須調整（輕中度腎衰增量至 20 mg 時須謹慎）' `
+    'CrCl 30–49: 維持 10 mg QD，若須增量至 20 mg 應嚴密監測血壓與下肢水腫' `
+    'CrCl <30: 【TFDA / EMA 仿單列為禁忌使用！】建議改用不須腎調之 Amlodipine 或 Nifedipine SR' `
+    'CrCl <15: 禁止使用' `
+    '禁忌用於血液透析患者。' `
+    '為少數於重度腎功能不全 (CrCl <30) 被仿單列為「禁忌」之 DHP-CCB 降壓藥！' 'TFDA 台灣仿單 / EMA SmPC / Lexicomp'),
+
+  (New-RenalRule 'REN-100' 'Bowklean (Picosulfate/MgO/Citric acid 清腸粉)' '\bbowklean\b|\bpicosulfate\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'High' 'CrCl <30 絕對禁忌使用' `
+    'CrCl ≥30: 依大腸鏡清腸衛教時間分 2 包沖泡服用，並補充足量水分與電解質' `
+    'CrCl ≥30: 可使用（須充分補水以防脫水與低血鈉）' `
+    'CrCl 30–49: 慎用並加強補水與電解質監測（高齡長者優先考慮改用等滲 PEG 清腸劑）' `
+    'CrCl <30: 【絕對禁忌使用！】含高量氧化鎂 (MgO) 與滲透利尿風險，極易引發致命性高血鎂、嚴重低血鈉抽搐及急性腎衰竭！' `
+    'CrCl <15: 絕對禁止使用' `
+    '絕對禁忌用於血液透析患者！大腸鏡清腸請改用 Polyethylene Glycol (PEG) 類製劑。' `
+    '高齡、心衰竭或併用 ACEI/ARB/利尿劑/NSAID 者清腸期間務必監測電解質與腎功能！' 'TFDA 台灣仿單 / FDA Label / ASGE Guidelines'),
+
+  (New-RenalRule 'REN-101' 'Sodium Phosphate Enema (Evac enema 磷酸鈉灌腸液)' '\bevac enema\b|\bsod biphosphate\b|\bsod phosphate\b' '腸胃/泌尿/骨鬆/其他' 'eGFR' 'High' 'eGFR <30–60 避免／防致命高血磷' `
+    '正常腎功能: 單次直腸灌腸（24 小時內勿超過 1 劑）' `
+    'eGFR ≥60: 限單次短期使用' `
+    'eGFR 30–59: 慎用並避免重複給藥（高齡患者建議改用甘油球或口服滲透瀉劑）' `
+    'eGFR <30: 【禁止／強烈建議避免！】直腸吸收磷酸鹽可引發致命性高血磷、嚴重低血鈣抽搐、QT 延長及急性磷酸鹽腎病變！' `
+    'eGFR <15: 禁止使用' `
+    '禁忌用於血液透析患者！便秘處置請改用甘油灌腸 (Glycerin) 或 Lactulose / PEG。' `
+    'FDA 曾針對含磷酸鈉灌腸液發布嚴重腎與電解質死亡警訊，高齡與 CKD 患者務必避開！' 'FDA Drug Safety Communication / Lexicomp'),
+
+  (New-RenalRule 'REN-102' 'Magnesium Oxide (MgO 250mg) / MgSO4 注射劑' '\bmag oxide\b|\bmgo\b|\bmgso4\b|\bmagnesium sulfate\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'High' 'CrCl <30 避免長期或高劑量／防高血鎂' `
+    'CrCl ≥30: 制酸/軟便 250–500 mg TID–QID；靜脈 MgSO4 依低血鎂或子癲前症規範' `
+    'CrCl ≥30: 可常規使用' `
+    'CrCl 30–49: 短期低劑量可用；長期每日服用軟便建議定期追蹤血鎂 (Mg2+)' `
+    'CrCl <30: 【避免長期或高劑量使用！】腎臟排鎂嚴重受阻，極易蓄積引發高血鎂症（肌無力、深肌腱反射消失、低血壓、心搏過緩、呼吸抑制）；IV MgSO4 須減半劑量並頻測血鎂！' `
+    'CrCl <15: 避免口服 MgO（軟便改用 Lactulose / Sennoside / PEG）；IV MgSO4 須減量 50% 並每 4–6 小時監測血鎂' `
+    'HD: 避免常規口服 MgO 軟便（透析患者常見慢性高血鎂）。' `
+    '台灣臨床極常長期開立 MgO 軟便，CKD Stage 4–5 長者出現不明嗜睡、低血壓或心搏過緩時務必立即檢驗血鎂並停用 MgO！' 'KDIGO / Lexicomp / TFDA 警訊'),
+
+  (New-RenalRule 'REN-103' '含鋁制酸劑 / Sucralfate (Algitab / SUCA / Aluzaine / Nolidin / Strocain)' '\balgitab\b|\bsuca\b|\bsucralfate\b|\baluzaine\b|\bnolidin\b|\bstrocain\b|\bal\(oh\)3|\baluminum\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'High' 'CrCl <30 避免長期使用／防鋁中毒' `
+    'CrCl ≥30: 依胃潰瘍/胃食道逆流常規劑量（注意與其他藥間隔 2 小時）' `
+    'CrCl ≥30: 無須調整' `
+    'CrCl 30–49: 短期使用安全，避免同時併用檸檬酸鹽類（如 U-Citra/鈣檸檬酸鹽會大幅增加鋁吸收！）' `
+    'CrCl <30: 【避免長期使用！】微量吸收之鋁無法由腎排除，蓄積易致透析腦病變、抗紅血球生成素性貧血與骨軟化症；潰瘍治療優先改選 PPI' `
+    'CrCl <15: 禁止長期使用（尤其嚴禁併用含 Citrate 製劑！）' `
+    'HD: 避免使用含鋁制酸劑與 Sucralfate（鋁高度蛋白結合無法由常規透析清除）。' `
+    '特別注意：鋁製劑與含檸檬酸鹽 (Citrate) 藥品併用可使腸道鋁吸收暴增 5–10 倍，CKD 患者務必避開！' 'KDIGO CKD-MBD Guidelines / Lexicomp'),
+
+  (New-RenalRule 'REN-104' 'Denosumab (Prolia 60mg 保骼麗 / Xgeva 120mg 癌骨瓦)' '\bdenosumab\b|\bprolia\b|\bxgeva\b' '腸胃/泌尿/骨鬆/其他' 'eGFR' 'High' 'eGFR <30 黑框警訊：致命性嚴重低血鈣！' `
+    '全範圍腎功能: 均無須調整劑量（Prolia 60 mg SC Q6M；Xgeva 120 mg SC Q4W）' `
+    'eGFR ≥30: 維持標準劑量，常規補充鈣與維生素 D' `
+    'eGFR 30–49: 維持標準劑量，施打前確認校正血鈣與 25(OH)D 正常' `
+    'eGFR <30: 【2024 FDA 黑框警訊 (Boxed Warning)！】不須減量，但 CKD Stage 4–5 施打後發生「致命性嚴重低血鈣、抽搐與心律不整」風險極高！施打前必測 Ca2+/P/PTH/25(OH)D 排除 CKD-MBD，並預先補充足量鈣與活性維生素 D (Calcitriol)！' `
+    'eGFR <15: 同 eGFR <30，須與腎臟科共同評估 CKD-MBD；施打後第 1–4 週密集追蹤血鈣（常於第 7–14 天降至最低點！）' `
+    'HD: 不須調整劑量，但低血鈣風險最高！施打前須確保 25(OH)D、PTH 與血鈣達標，並於給藥後每週追蹤血清鈣至少 1 個月。' `
+    '雖是 CKD 骨鬆替代雙磷酸鹽的重要選項，但 2024 FDA 已新增黑框警訊，切勿未查血鈣與維生素 D 即施打！' 'FDA Boxed Warning 2024 / KDIGO'),
+
+  (New-RenalRule 'REN-105' 'Acetazolamide (Diamox 丹木斯 250mg)' '\bacetazolamide\b|\bdiamox\b' '心血管/利尿劑' 'CrCl' 'High' 'CrCl 10–50 限 ≥Q12H／<10 禁用' `
+    'CrCl >50: 250 mg Q6–12H（高山症 125–250 mg Q12H）' `
+    'CrCl >50: 無須調整' `
+    'CrCl 10–50: 給藥間隔不可短於 Q12H（上限 250 mg Q12H，密切監測 HCO3- 與血鉀）' `
+    'CrCl 10–29: 間隔 ≥Q12H，且利尿效果顯著下降，易引發嚴重代謝性酸中毒與中樞嗜睡/感覺異常' `
+    'CrCl <10: 【禁止／避免使用！】（幾乎 100% 經腎原型排除，無效且具嚴重中樞與酸中毒毒性）' `
+    'HD: 禁止使用（若青光眼絕對必用，須眼科與腎臟科共同評估極低劑量）。' `
+    '同時注意低血鈉、低血鉀、高氯性代謝性酸中毒與磺胺過敏風險；併用 Metformin 須追蹤酸鹼平衡。' 'Lexicomp / FDA Label'),
+
+  (New-RenalRule 'REN-106' 'Dorzolamide/Timolol (Cosopt 舒露瞳眼藥水)' '\bdorzolamide\b|\bcosopt\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'High' 'CrCl <30 仿單不建議使用' `
+    'CrCl ≥30: 患眼每次 1 滴 BID' `
+    'CrCl ≥30: 無須調整' `
+    'CrCl 30–49: 可常規使用（點眼後壓迫鼻淚管 1–2 分鐘減少全身吸收）' `
+    'CrCl <30: 【FDA / TFDA 仿單不建議使用！】Dorzolamide 為碳酸酐酶抑制劑且主要經腎原型排泄，重度腎衰易全身蓄積' `
+    'CrCl <15: 不建議使用（建議眼科評估改用其他非 CAI 類降眼壓藥水）' `
+    'HD: 不建議使用。' `
+    '少數具明確「CrCl <30 不建議」之眼用複方製劑！同時含 Timolol 須留意支氣管痙攣與心搏過緩。' 'FDA Label / TFDA 仿單'),
+
+  (New-RenalRule 'REN-107' 'Cefoperazone/Sulbactam (Brosym / Zefotam 博益欣)' '\bcefoperazone\b|\bbrosym\b|\bzefotam\b' '抗菌/抗黴菌' 'CrCl' 'High' 'CrCl ≤30 依 Sulbactam 上限減量' `
+    'CrCl >30: 2 g (1+1 g) 至 4 g (2+2 g) IV Q12H（重症 Sulbactam 每日上限 4 g）' `
+    'CrCl >30: 無須調整（Cefoperazone 主要經膽汁排泄，但 Sulbactam 高度經腎排泄！）' `
+    'CrCl 31–49: 無須調整（惟合併肝硬化時 Cefoperazone 每日上限 4 g）' `
+    'CrCl 15–30: 【依 Sulbactam 成分限額！】Sulbactam 最高 1 g Q12H（即 Brosym/Zefotam 1+1 g IV Q12H 為上限，每日總量不超過 4 g 複方！）' `
+    'CrCl <15: 【Sulbactam 最高 500 mg Q12H（每日總量 1 g）！】即 Brosym/Zefotam 1+1 g 最多 Q24H（或 0.5+0.5 g Q12H）' `
+    'HD: 同 CrCl <15（1+1 g IV Q24H），務必於「血液透析結束後」給藥（Sulbactam 可被透析清除）。' `
+    '臨床極易忽略的陷阱：雖 Cefoperazone 走肝膽排泄，但複方中的 Sulbactam 75–85% 經腎排除，CrCl ≤30 務必依 Sulbactam 限額調降！' 'TFDA 台灣仿單 / Sanford Guide'),
+
+  (New-RenalRule 'REN-108' 'Linezolid (Zyvox / Prezolid 采福適 600mg)' '\blinezolid\b|\bzyvox\b|\bprezolid\b' '抗菌/抗黴菌' 'eGFR' 'High' 'eGFR <60 血小板低下風險暴增／HD 後給藥' `
+    '全範圍腎功能: 仿單標準劑量 600 mg PO/IV Q12H（無強制起始減量）' `
+    'eGFR ≥60: 600 mg Q12H（使用 >14 天須每週監測 CBC）' `
+    'eGFR 30–59: 維持 600 mg Q12H，但腎功能減退顯著增加藥物與代謝物蓄積及血小板低下風險，建議每週追蹤 CBC 2 次！' `
+    'eGFR <30: 維持標準劑量須極度警覺「血小板低下 (發生率可達 40–60%) 與乳酸中毒」！療程 >7 天密集追蹤 CBC（部分 2024 TDM 實證顯示谷濃度過高時可由感染科評估改 600 mg QD 或 300 mg Q12H）' `
+    'eGFR <15: 同 eGFR <30，密集監測 CBC、血紅素與乳酸，或考慮改用 Daptomycin / Teicoplanin' `
+    'HD: 600 mg Q12H，透析日務必安排於「血液透析結束後」給藥（透析約移除 30% 原藥與代謝物）。' `
+    '近年多項臨床實證指出 CKD 是 Linezolid 致嚴重血小板低下最強危險因子；同時留意其 MAOI 交互作用！' 'IDSA / Therapeutic Drug Monitoring 2024 / FDA Label'),
+
+  (New-RenalRule 'REN-109' 'Metronidazole (Flagyl / Fuliclin / Sabs 服立治兒)' '\bmetronidazole\b|\bflagyl\b|\bfuliclin\b|\bfrotin\b|\bsabs\b' '抗菌/抗黴菌' 'CrCl' 'Standard' 'CrCl <10 慎用減量／HD 後給藥' `
+    'CrCl ≥10: 500 mg PO/IV Q8H（困難梭狀桿菌 500 mg PO Q8H）' `
+    'CrCl ≥10: 無須調整' `
+    'CrCl 30–49: 無須調整' `
+    'CrCl 10–29: 無須調整（監測周邊神經病變與中樞毒性）' `
+    'CrCl <10 (未透析): 活性羥基代謝物蓄積風險升高；部分指引 (Sanford/Lexicomp) 建議維持常規或減半為 500 mg Q12H（重症感染仍優先維持足量並縮短療程）' `
+    'HD: 維持標準 500 mg Q8H（或 Q12H），透析日於「血液透析結束後」給藥（透析可清除 40–65%）。' `
+    '長期或高累積劑量 (>2 週) 於重度腎衰竭易誘發可逆性小腦共濟失調與周邊神經麻木。' 'Sanford Guide 2024 / Lexicomp'),
+
+  (New-RenalRule 'REN-110' 'Nemonoxacin (Taigexyn 太捷信 250mg / 500mg)' '\bnemonoxacin\b|\btaigexyn\b' '抗菌/抗黴菌' 'CrCl' 'High' 'CrCl <50 慎用／CrCl <30 不建議使用' `
+    'CrCl ≥50: 500 mg PO/IV Q24H（口服須空腹：飯前 1 小時或飯後 2 小時）' `
+    'CrCl ≥50: 無須調整' `
+    'CrCl 30–49: 台灣仿單顯示 AUC 上升約 40–60%，須謹慎使用並密切監測肝酵素、心電圖 QTc 與低血糖（部分專家評估可追蹤臨床反應或減量）' `
+    'CrCl <30: 【台灣 TFDA 仿單不建議使用！】（約 60–70% 經腎原型排泄，重度腎衰半衰期與暴露量顯著倍增）' `
+    'CrCl <15: 不建議使用' `
+    '不建議用於血液透析患者。' `
+    '國產新型無氟喹諾酮抗生素，主要經腎原型清除，開立前務必核對 CrCl ≥30！' 'TFDA 台灣仿單 / Clinical PK Studies'),
+
+  (New-RenalRule 'REN-111' 'Minocycline (Minoline / Menocik 100mg)' '\bminocycline\b|\bminoline\b|\bmenocik\b' '抗菌/抗黴菌' 'CrCl' 'Standard' '腎功能不全上限 200 mg/日／防氮血症惡化' `
+    'CrCl ≥80: 負荷 200 mg，之後 100 mg Q12H' `
+    'CrCl 50–79: 維持每日總量 ≤200 mg，監測 BUN 與 SCr' `
+    'CrCl 30–49: 每日最大總劑量嚴格不超過 200 mg/日；四環黴素抗合成代謝作用可能使 BUN 上升惡化氮血症' `
+    'CrCl <30: 每日總量不超過 200 mg/日，建議優先改用對腎功能最安全之 Doxycycline！' `
+    'CrCl <15: 建議改用 Doxycycline（完全不經腎蓄積且不加重氮血症）' `
+    'HD: 優先改用 Doxycycline（Minocycline 不被透析清除）。' `
+    '注意區分：Doxycycline 於 CKD 最安全不需調量；Minocycline 於腎衰竭會加重氮血症 (Azotemia) 且限制 ≤200 mg/日。' 'FDA Label / Sanford Guide'),
+
+  (New-RenalRule 'REN-112' 'Telbivudine (Sebivo 600mg 喜必福)' '\btelbivudine\b|\bsebivo\b' '抗病毒' 'CrCl' 'High' 'CrCl <50 必須拉長給藥間隔' `
+    'CrCl ≥50: 600 mg PO Q24H' `
+    'CrCl ≥50: 無須調整' `
+    'CrCl 30–49: 延長間隔為 600 mg Q48H（每 2 天一次）！' `
+    'CrCl <30 (未透析): 延長間隔為 600 mg Q72H（每 3 天一次）！' `
+    'CrCl <15 (未透析): 600 mg Q72H' `
+    'HD: 延長間隔為 600 mg Q96H（每 4 天一次），且於血液透析「結束後」給藥（透析可清除約 23%）。' `
+    '幾乎全經腎絲球過濾原型排除！未拉長間隔極易引發嚴重肌病變 (CK 飆升)、橫紋肌溶解與周邊神經病變！' 'FDA Label / TFDA 仿單'),
+
+  (New-RenalRule 'REN-113' 'Remdesivir (Veklury 瑞德西韋 100mg)' '\bremdesivir\b|\bveklury\b' '抗病毒' 'eGFR' 'Standard' '2024 最新實證：全腎功能與 HD 均免調量' `
+    '全範圍腎功能 (含 eGFR <30 與 HD): Day 1 負荷 200 mg IV，Day 2 起 100 mg IV Q24H（療程 3–5 天）' `
+    'eGFR ≥30: 維持標準劑量，定期追蹤 ALT/AST 與 eGFR' `
+    'eGFR 30–49: 維持標準劑量（免調量）' `
+    'eGFR 15–29: 【2023–2025 FDA & 台灣疾管署最新核准】REDPINE 試驗證實安全有效，無須調整劑量！（不再因 SBECD 賦形劑列為禁忌）' `
+    'eGFR <15: 維持標準劑量（免調量），監測肝功能 ALT/AST 與腎功能' `
+    'HD: 維持標準劑量（Day 1 200 mg，Day 2–5 100 mg QD），可於透析前或透析後給藥，無須調整劑量。' `
+    '最新實證更新重點：Remdesivir 已成為 eGFR <30 / 透析 COVID-19 住院患者之重要免調量首選抗病毒藥；若 ALT >10 倍上限須停藥。' 'FDA Label 2024 / 台灣疾管署 COVID-19 診治指引'),
+
+  (New-RenalRule 'REN-114' 'Epclusa (Sofosbuvir/Velpatasvir C 肝口服藥)' '\bepclusa\b|\bsofosbuvir\b|\bvelpatasvir\b' '抗病毒' 'eGFR' 'Standard' '最新實證：含 eGFR <30 與 HD 均免調量' `
+    '全範圍腎功能 (含 eGFR <30 與 HD): 400/100 mg 1 錠 PO QD × 12 週' `
+    'eGFR ≥30: 維持 1 錠 QD' `
+    'eGFR 30–49: 維持 1 錠 QD' `
+    'eGFR 15–29: 【FDA / AASLD 最新指引核准】維持 1 錠 QD 無須調整（雖代謝物 GS-331007 濃度上升，多項試驗證實安全性良好）' `
+    'eGFR <15: 維持 1 錠 QD 無須調整（追蹤腎功能與肌酸酐）' `
+    'HD: 維持 1 錠 QD（與透析時間無關；若為基因型 1–6 無失代償肝硬化亦可選用完全肝代謝之 Maviret）。' `
+    '提醒：禁止併用強效誘導劑，避免併用 PPI（若必用須隨餐服 Epclusa 隔 4 小時才吃低劑量 PPI）！' 'AASLD-IDSA HCV Guidelines 2024 / FDA Label'),
+
+  (New-RenalRule 'REN-115' 'Brexpiprazole (Rexulti 銳思定 1mg / 4mg)' '\bbrexpiprazole\b|\brexulti\b' '精神/神經' 'CrCl' 'High' 'CrCl <60 每日最大劑量下修！' `
+    'CrCl ≥60: 憂鬱輔助上限 3 mg QD；思覺失調症上限 4 mg QD' `
+    'CrCl ≥60: 無須調整' `
+    'CrCl 30–59 (中度腎衰): 【FDA / TFDA 強制劑量上限】憂鬱症輔助上限降至 2 mg QD；思覺失調症上限降至 3 mg QD！' `
+    'CrCl 15–29 (重度腎衰): 憂鬱症輔助上限 2 mg QD；思覺失調症上限 3 mg QD' `
+    'CrCl <15: 憂鬱症輔助上限 2 mg QD；思覺失調症上限 3 mg QD' `
+    'HD: 憂鬱症輔助上限 2 mg QD；思覺失調症上限 3 mg QD（高蛋白結合不易透析清除）。' `
+    '北榮玉里身心科重點！CrCl <60 時切勿開立至 4 mg QD（本院備有 1 mg 與 4 mg 規格，中重度 CKD 請勿直接使用 4 mg 整錠！）。' 'FDA Label / TFDA 仿單'),
+
+  (New-RenalRule 'REN-116' 'Lurasidone (Latuda 樂途達 40mg / 80mg)' '\blurasidone\b|\blatuda\b' '精神/神經' 'CrCl' 'High' 'CrCl <50 起始減為 20mg／上限減半至 80mg' `
+    'CrCl ≥50: 思覺失調 40–160 mg QD（雙極性憂鬱 20–120 mg QD），必須隨餐（≥350 大卡）服用' `
+    'CrCl ≥50: 無須調整' `
+    'CrCl 30–49 (中度腎衰): 【FDA / TFDA 強制調量】起始劑量降至 20 mg QD，每日最大上限減半為 80 mg/日！' `
+    'CrCl 15–29 (重度腎衰): 起始 20 mg QD，每日最大上限 80 mg/日' `
+    'CrCl <15: 起始 20 mg QD，每日最大上限 80 mg/日' `
+    'HD: 起始 20 mg QD，最大上限 80 mg/日。' `
+    '北榮玉里身心科重點！必須與 ≥350 kcal 食物併服吸收才足；CrCl <50 嚴禁開立超過 80 mg/日！' 'FDA Label / TFDA 仿單'),
+
+  (New-RenalRule 'REN-117' 'Bupropion (Buprotrin SR 威克倦 150mg)' '\bbupropion\b|\bbuprotrin\b|\bwellbutrin\b' '精神/神經' 'CrCl' 'High' 'GFR <90 減量減頻／防代謝物蓄積誘發癲癇' `
+    '正常腎功能: SR 150 mg QD × 3 天後增至 150 mg BID（最大 300–400 mg/日）' `
+    'GFR 50–89: 活性代謝物 (Hydroxybupropion 等) 主要經腎排除，建議評估減少頻次或劑量並監測神經毒性' `
+    'CrCl 30–49: 建議減量為 150 mg SR QD（上限 ≤150 mg/日），密切留意失眠、震顫與抽搐風險' `
+    'CrCl 15–29: 150 mg SR QD（或 QOD），上限 ≤150 mg/日；避免高劑量' `
+    'CrCl <15: 150 mg SR QOD（每兩天一次）或更換其他抗鬱劑' `
+    'HD: 150 mg SR QOD（活性代謝物不易被血液透析有效移除，癲癇風險高）。' `
+    'Bupropion 活性代謝物經腎排除比例達 87%，腎功能不全者切勿開立至 300 mg/日以免誘發癲癇！' 'FDA Label / Lexicomp'),
+
+  (New-RenalRule 'REN-118' 'Paroxetine (Setine 克憂果 20mg)' '\bparoxetine\b|\bsetine\b|\bseroxat\b' '精神/神經' 'CrCl' 'Standard' 'CrCl <30 起始減半 (10mg)／上限 40mg' `
+    'CrCl ≥30: 起始 20 mg QD，最大 50–60 mg/日' `
+    'CrCl ≥30: 無須調整' `
+    'CrCl 30–49: 無須強制調整，但高齡建議由 10 mg 起始' `
+    'CrCl <30: 【FDA / TFDA 明確調量】起始劑量減為 10 mg QD，每日最大劑量限制 ≤40 mg/日！（血漿濃度上升約 4 倍）' `
+    'CrCl <15: 起始 10 mg QD，上限 ≤40 mg/日' `
+    'HD: 起始 10 mg QD，上限 ≤40 mg/日（不被透析清除）。' `
+    '具較強抗膽鹼作用與 CYP2D6 強效抑制，CKD 高齡長者亦可考量改用 Sertraline 或 Escitalopram。' 'FDA Label / Lexicomp'),
+
+  (New-RenalRule 'REN-119' 'Mirtazapine (Smilon / Mirzapine 樂活憂 15/30mg)' '\bmirtazapine\b|\bmirzapine\b|\bsmilon\b' '精神/神經' 'CrCl' 'Standard' 'CrCl <40 清除率降 30–50% 須減量慎用' `
+    'CrCl ≥40: 起始 15 mg HS，維持 15–45 mg HS' `
+    'CrCl ≥40: 無須調整' `
+    'CrCl 11–39 (中重度腎衰): 清除率下降約 30–50%！建議由 7.5–15 mg HS 低劑量起始並審慎上調（多數維持 ≤30 mg HS）' `
+    'CrCl 15–29: 低劑量起始 (7.5–15 mg HS)，密切監測白天嗜睡、體重增加與姿勢性低血壓' `
+    'CrCl ≤10: 清除率下降約 50%，採低劑量 7.5–15 mg HS 謹慎滴定' `
+    'HD: 低劑量起始並視鎮靜反應調整（透析清除率極低）。' `
+    '中重度腎衰者清除減慢，建議以較低維持劑量並避免突然調高至 45 mg。' 'FDA Label / Lexicomp'),
+
+  (New-RenalRule 'REN-120' 'Zonisamide (Zonegran 100mg 佐尼沙胺)' '\bzonisamide\b|\bzonegran\b' '精神/神經' 'CrCl' 'High' 'CrCl <50 仿單不建議使用' `
+    'CrCl ≥50: 起始 100 mg QD，維持 200–400 mg/日' `
+    'CrCl ≥50: 無須調整（監測腎結石與碳酸氫根）' `
+    'CrCl 30–49: 【FDA / TFDA 仿單不建議使用！】腎清除顯著下降且易誘發腎結石與代謝性酸中毒；若必用須大幅拉長滴定間隔並密切追蹤 SCr' `
+    'CrCl 15–29: 不建議使用' `
+    'CrCl <15: 避免使用' `
+    'HD: 不建議使用（透析可移除約 50%）。' `
+    '含磺胺結構具碳酸酐酶抑制活性，會引起 SCr 微幅上升、代謝性酸中毒及腎結石！' 'FDA Label / Lexicomp'),
+
+  (New-RenalRule 'REN-121' 'Perampanel (Fycompa 2mg 衛克泰)' '\bperampanel\b|\bfycompa\b' '精神/神經' 'CrCl' 'High' 'CrCl <30 或 HD 仿單不建議使用' `
+    'CrCl ≥50: 起始 2 mg HS，維持 4–12 mg HS' `
+    'CrCl ≥50: 無須調整' `
+    'CrCl 30–49 (中度腎衰): 可謹慎使用，建議放慢滴定速度（每 2 週以上調整一次）並監測頭暈與行為改變' `
+    'CrCl <30 (重度腎衰): 【FDA / TFDA 仿單不建議使用！】（缺乏重度腎不全之藥動與安全資料）' `
+    'CrCl <15: 不建議使用' `
+    '不建議用於血液透析患者。' `
+    '半衰期長達 ~105 小時，中度腎衰務必緩慢調量並衛教防跌倒與情緒暴躁警訊。' 'FDA Label / TFDA 仿單'),
+
+  (New-RenalRule 'REN-122' 'Zopiclone (Imovane 7.5mg 宜眠安)' '\bzopiclone\b|\bimovane\b|\bgenclone\b' '精神/神經' 'CrCl' 'Standard' '重度腎衰起始減半為 3.75mg HS' `
+    '正常腎功能: 7.5 mg HS（高齡建議 3.75 mg HS）' `
+    'CrCl ≥30: 成人 7.5 mg HS（高齡 3.75 mg HS）' `
+    'CrCl 30–49: 建議由 3.75 mg (半錠) HS 起始' `
+    'CrCl <30: 【TFDA / EMA 仿單建議】起始減半為 3.75 mg (半錠) HS，避免日間宿醉嗜睡與跌倒！' `
+    'CrCl <15: 3.75 mg HS（上限 3.75 mg）' `
+    'HD: 3.75 mg HS。' `
+    '活性代謝物 N-oxide-zopiclone 經腎排泄，重度 CKD 易延長鎮靜時間並增加夜間跌倒骨折風險。' 'EMA SmPC / TFDA 仿單'),
+
+  (New-RenalRule 'REN-123' 'Lorazepam IV 針劑 (Anxicam inj 2mg/ml)' '\banxicam inj\b|lorazepam.*inj' '精神/神經' 'CrCl' 'High' '靜脈針劑含丙二醇：腎衰連續高劑量防乳酸中毒！' `
+    '單次/短期 IV: 1–2 mg IV（不須調整）；口服錠劑無丙二醇風險！' `
+    'CrCl ≥30: 短期推注無須調整' `
+    'CrCl 30–49: 短期推注可用；若 ICU 連續輸注須監測滲透壓間隙 (Osmolar gap)' `
+    'CrCl <30: 【靜脈針劑含 Propylene Glycol (丙二醇) 賦形劑！】高劑量或連續輸注超過 24–48 小時極易引發嚴重丙二醇中毒（高陰離子間隙乳酸中毒、急性腎小管壞死、高滲透壓昏迷）！' `
+    'CrCl <15: 避免連續或高劑量 IV 輸注，儘早改回口服劑型或替代鎮靜藥' `
+    'HD: 單次低劑量推注安全，避免重複高劑量 IV 輸注（丙二醇可由血液透析移除）。' `
+    '註：本警訊僅針對靜脈針劑 (Anxicam inj) 之丙二醇溶劑；口服 Lorazepam 錠劑對腎功能相對安全！' 'SCCM ICU PADIS Guidelines / Lexicomp'),
+
+  (New-RenalRule 'REN-124' 'Nebivolol (Nebilet 5mg 耐比洛)' '\bnebivolol\b|\bnebilet\b' '心血管/利尿劑' 'CrCl' 'Standard' 'CrCl <30 起始減半為 2.5mg QD' `
+    'CrCl ≥30: 起始 5 mg QD（高齡或心衰竭由 1.25–2.5 mg 起始），最大 40 mg QD' `
+    'CrCl ≥30: 無須調整' `
+    'CrCl 30–49: 5 mg QD（留意心率與血壓）' `
+    'CrCl <30 (重度腎衰): 【FDA / TFDA 明確調量】起始劑量減半為 2.5 mg QD（半錠），視反應緩慢上調！（清除率下降逾 50%）' `
+    'CrCl <15: 起始 2.5 mg QD 謹慎調升（缺乏透析研究資料）' `
+    'HD: 缺乏透析研究，建議由 2.5 mg QD 謹慎起始並監測心率與血壓。' `
+    '高 β1 選擇性且具 NO 擴張血管作用，惟重度腎不全仍須減半起始。' 'FDA Label / TFDA 仿單'),
+
+  (New-RenalRule 'REN-125' 'Methyldopa (250mg 甲基多巴)' '\bmethyldopa\b' '心血管/利尿劑' 'CrCl' 'Standard' 'CrCl <50 延長給藥間隔至 Q8–24H' `
+    'CrCl >50: 250 mg BID–TID（間隔 Q8H，最大 3 g/日）' `
+    'CrCl >50: 無須調整 (Q8H)' `
+    'CrCl 10–50: 給藥間隔延長為 Q8–12H（活性代謝物經腎排除，防過度鎮靜與低血壓）' `
+    'CrCl 10–29: 給藥間隔延長為 Q12H' `
+    'CrCl <10: 給藥間隔延長為 Q12–24H' `
+    'HD: 給藥間隔 Q12–24H；因血液透析約移除 60%，透析後若血壓偏高可追加 250 mg。' `
+    '懷孕高血壓常用藥，於腎功能不全會因活性代謝物蓄積而產生較強降壓與嗜睡效應。' 'Lexicomp / FDA Label'),
+
+  (New-RenalRule 'REN-126' 'Midodrine (Midorine 2.5mg 邁多林)' '\bmidodrine\b|\bmidorine\b' '心血管/利尿劑' 'CrCl' 'High' '腎衰由 2.5mg TID 起始／急性腎衰禁用' `
+    '正常腎功能: 10 mg TID（最後一劑勿晚於睡前 4 小時，防臥姿高血壓！）' `
+    'CrCl 50–89: 視血壓反應由 2.5–5 mg TID 起始' `
+    'CrCl 30–49: 活性代謝物 Desglymidodrine 主要經腎排泄，建議由 2.5 mg TID 起始並謹慎滴定' `
+    'CrCl <30: 【由最低劑量 2.5 mg TID 起始並嚴密監測臥姿血壓！】急性腎衰竭患者禁用！' `
+    'CrCl <15: 2.5 mg TID 謹慎調整（急性腎衰禁用）' `
+    'HD: 血液透析中低血壓常用！透析前 30 分鐘給予 2.5–10 mg（活性代謝物可被透析清除，半衰期縮短至 ~1.4 小時）。' `
+    '務必衛教病人「最後一劑至少在就寢躺平前 4 小時服用」，以防嚴重夜間臥姿高血壓！' 'FDA Label / Lexicomp'),
+
+  (New-RenalRule 'REN-127' 'Cilostazol (Pletaal 50/100mg 普達)' '\bcilostazol\b|\bpletaal\b|\bplestar\b|\bcitazol\b' '抗凝血' 'CrCl' 'Standard' 'CrCl ≤25 仿單建議慎用或減半／心衰禁用' `
+    'CrCl >25: 100 mg BID（飯前 30 分鐘或飯後 2 小時）' `
+    'CrCl >25: 無須調整' `
+    'CrCl 30–49: 無須調整（留意心悸、頭痛與出血）' `
+    'CrCl ≤25: 活性代謝物濃度上升且抗血小板作用增強，歐盟/部分仿單不建議使用，臨床若必用建議減半至 50 mg BID 並嚴密觀察出血！' `
+    'CrCl <15: 避免使用或限 50 mg BID 嚴密監測' `
+    'HD: 不易被透析清除（蛋白結合 >95%），建議避免或採 50 mg BID 謹慎評估。' `
+    '注意：任何程度之心衰竭 (CHF) 均為 Cilostazol 絕對禁忌！' 'EMA SmPC / FDA Label / Lexicomp'),
+
+  (New-RenalRule 'REN-128' 'Simvastatin (Vytorin) / Lovastatin (Linicor)' '\bsimvastatin\b|\bvytorin\b|\blovastatin\b|\blinicor\b' '心血管/利尿劑' 'CrCl' 'Standard' 'CrCl <30 低劑量起始防肌病變' `
+    'CrCl ≥30: Simvastatin 10–40 mg HS；Lovastatin 20–40 mg HS' `
+    'CrCl ≥30: 無須調整' `
+    'CrCl 30–49: 無須調整（留意肌痛與 CK）' `
+    'CrCl <30: 【FDA 明確警訊】Simvastatin 應由 5 mg QD 起始並嚴密監測肌病變（Vytorin 10/20 須評估換藥）；Lovastatin 每日超過 20 mg 須高度謹慎（Linicor 另含 Niacin 於重度 CKD 易致高尿酸）！' `
+    'CrCl <15: 建議優先改用完全不須腎調之 Atorvastatin（或低劑量 Simvastatin 5–10 mg 嚴密監測）' `
+    'HD: 優先改用 Atorvastatin（Simvastatin 20 mg + Ezetimibe 10 mg 於 SHARP 試驗對 CKD/HD 具實證，惟須密切追蹤 CK 與肌痛）。' `
+    'CKD 患者降脂併用強效 CYP3A4 抑制劑（如 Paxlovid/Clarithromycin）屬絕對禁忌！' 'FDA Label / KDIGO Lipid Guidelines'),
+
+  (New-RenalRule 'REN-129' 'Pravastatin (Mevalotin 40mg 美百樂鎮)' '\bpravastatin\b|\bmevalotin\b' '心血管/利尿劑' 'CrCl' 'Standard' '中重度腎不全建議 10 mg QD 起始' `
+    '正常腎功能: 10–40 mg QD（最大 80 mg）' `
+    'CrCl 50–89: 輕度腎衰無須調整' `
+    'CrCl 30–49: 【FDA 仿單建議】中重度腎功能不全應由 10 mg QD 起始並依血脂與肌痛反應緩慢調整（本院規格為 40 mg 錠須特別留意！）' `
+    'CrCl <30: 由 10 mg QD 起始，謹慎上調（一般維持 ≤20–40 mg）' `
+    'CrCl <15: 10 mg QD 起始並追蹤 CK' `
+    'HD: 10–20 mg QD 起始（透析幾乎不清除）。' `
+    '本院品項 BP160 為 40 mg 規格，中重度腎不全若需低起始劑量請評估分劑或改用 Atorvastatin 10 mg！' 'FDA Label / Lexicomp'),
+
+  (New-RenalRule 'REN-130' 'Pentoxifylline (Ceretal / Fylin 400mg 循妥斯)' '\bpentoxifylline\b|\bceretal\b|\bfylin\b|\btrental\b' '心血管/利尿劑' 'CrCl' 'Standard' 'CrCl <50 減為 BID／<30 減為 QD' `
+    'CrCl ≥50: 400 mg TID 隨餐整粒吞服' `
+    'CrCl ≥50: 無須調整' `
+    'CrCl 30–49: 減量為 400 mg BID（活性代謝物經腎排除）' `
+    'CrCl <30: 減量為 400 mg QD！（未減量易致嚴重噁心嘔吐、頭暈低血壓與出血）' `
+    'CrCl <15: 400 mg QD（或避免使用）' `
+    'HD: 400 mg QD。' `
+    '緩釋錠不可剝半或磨粉；CrCl <30 務必由 TID 調降為 QD！' 'Lexicomp / UpToDate'),
+
+  (New-RenalRule 'REN-131' 'Furosemide (Rosis) / Bumetanide (Busix 環利尿劑)' '\bfurosemide\b|\brosis\b|\bbumetanide\b|\bbusix\b' '心血管/利尿劑' 'CrCl' 'Standard' '無尿禁用／CKD 須較高單次門檻劑量' `
+    '正常腎功能: Furosemide 20–40 mg QD–BID；Bumetanide 0.5–1 mg QD–BID' `
+    'CrCl ≥50: 標準劑量' `
+    'CrCl 30–49: 腎小管分泌減少，往往須提高單次劑量（如 Furosemide 40–80 mg）方能達利尿門檻；密切監測 K+/Mg2+/SCr' `
+    'CrCl 15–29: 為重度 CKD 首選利尿劑（較 Thiazide 有效），常須較高劑量 (Furosemide 80–160 mg) 並防高劑量靜脈推注引發耳毒性！' `
+    'CrCl <15 / 無尿 (Anuria): 【無尿患者絕對禁忌！】（對無尿無效且大幅增加耳毒性與腎前性惡化）' `
+    'HD: 僅對「仍有殘餘尿量」之透析患者有效（高劑量 Furosemide 可協助控水），無尿者應停用。' `
+    '靜脈高劑量 Furosemide 推注速率不可超過 4 mg/min 以防耳毒性；併用 NSAIDs 會顯著削弱利尿效果！' 'KDIGO 2024 / FDA Label'),
+
+  (New-RenalRule 'REN-132' 'Insulin (各類胰島素製劑)' '\binsulin\b|\bnovorapid\b|\bryzodeg\b|\btresiba\b|\bhumalog\b|\bhumulin\b|\bactrapid\b' '內分泌/代謝' 'eGFR' 'High' 'eGFR <50 須減量 25–50% 防嚴重低血糖！' `
+    'eGFR ≥50: 依體重與血糖目標常規滴定（100% 劑量）' `
+    'eGFR ≥50: 無須因腎功能減量' `
+    'eGFR 30–49: 腎臟對胰島素之代謝分解與糖質新生雙雙下降，建議密切監測血糖並視低血糖趨勢減量約 10–25%' `
+    'eGFR 15–29: 【KDIGO 2024 明確建議】主動調降胰島素劑量 25–50%！強烈建議密集指尖血糖監測以防致命夜間低血糖' `
+    'eGFR <15: 劑量調降約 50%（隨腎衰惡化需求量顯著下降，俗稱 Zubrod 現象）' `
+    'HD: 透析日因透析液含糖量與胰島素敏感度波動，常須較非透析日下調基礎／餐前胰島素 10–25% 並加強透析前後測血糖。' `
+    '臨床極常見 CKD 惡化卻未減量胰島素導致嚴重低血糖昏迷送急診！務必主動檢視血糖紀錄並衛教低血糖處置。' 'KDIGO 2024 Diabetes in CKD / ADA 2025'),
+
+  (New-RenalRule 'REN-133' 'Repaglinide (諾和隆 1mg) & Glipizide (Minidiab 5mg)' '\brepaglinide\b|\bnovonorm\b|\bglipizide\b|\bminidiab\b' '內分泌/代謝' 'CrCl' 'Standard' 'CrCl <40 由最低劑量起始防低血糖' `
+    'CrCl ≥40: Repaglinide 0.5–2 mg 隨餐服用；Glipizide 2.5–10 mg 飯前' `
+    'CrCl ≥40: 無須調整' `
+    'CrCl 30–39: 【FDA 明確規範】Repaglinide 應由最低劑量 0.5 mg 隨餐起始並緩慢調升；Glipizide 由 2.5 mg QD 起始' `
+    'CrCl 20–29: Repaglinide 由 0.5 mg 隨餐起始（上限謹慎調升）；Glipizide 維持低劑量 2.5–5 mg（為磺醯脲類中相對最安全者）' `
+    'CrCl <20: Repaglinide 0.5 mg 隨餐起始謹慎使用（主要經肝膽排泄）；加強血糖監測' `
+    'HD: Repaglinide 0.5 mg 隨餐起始謹慎滴定（無須透析後補服）；Glipizide 2.5 mg QD 起始並嚴防低血糖。' `
+    '雖兩者皆主要經肝臟代謝（較 Glimepiride 安全），重度 CKD 仍因腎臟糖質新生減弱而易發生低血糖，務必低起始！' 'FDA Label / KDIGO 2024'),
+
+  (New-RenalRule 'REN-134' 'Azathioprine (Imuran 50mg 移護寧)' '\bazathioprine\b|\bimuran\b' '止痛/痛風/免疫' 'CrCl' 'High' 'CrCl ≤50 減量至 75%／<10 減半' `
+    'CrCl >50: 1–2.5 mg/kg/日（定期追蹤 CBC/DC 與肝功能）' `
+    'CrCl >50: 無須調整' `
+    'CrCl 10–50: 減量至原劑量之 75%（腎衰使 6-MP 代謝物蓄積，增加嚴重骨髓抑制與感染風險）' `
+    'CrCl 10–29: 減量至原劑量之 75% 並每 1–2 週密切追蹤全血球計數' `
+    'CrCl <10: 減量至原劑量之 50%！' `
+    'HD: 減量至原劑量之 50%（血液透析可移除約 45% 代謝物，安排於透析後給藥）。' `
+    '高警訊：絕對禁止併用 Febuxostat；併用 Allopurinol 須立即將 Azathioprine 減量 67–75%！' 'Lexicomp / KDIGO Glomerular Disease'),
+
+  (New-RenalRule 'REN-135' 'Cyclosporine (Sandimmun 25mg 環孢靈)' '\bcyclosporin|\bsandimmun\b|\bneoral\b' '止痛/痛風/免疫' 'eGFR' 'High' '具高度腎毒性：SCr 升 >25–30% 必須減量！' `
+    '起始劑量不依 CrCl 減量，但須依血中谷濃度 (C0/C2) 與腎功能動態調整！' `
+    'eGFR 50–89: 追蹤基準 SCr 與血壓（避免併用 NSAIDs 與腎毒性抗生素）' `
+    'eGFR 30–49: 若 SCr 較用藥前基準上升 >25–30%（連續兩次確認），須立即調降 Cyclosporine 劑量 25–50%！' `
+    'eGFR <30: 若非器官移植絕對必要，應減量或停藥（慢性不可逆間質纖維化腎毒性風險極高）' `
+    'eGFR <15: 僅於移植專科嚴密 TDM 監控下使用' `
+    'HD: 不被血液透析移除，依血中濃度 (C0) 調整。' `
+    '非移植自體免疫用途若減量 1 個月後 SCr 仍高於基準 >30%，仿單建議停藥！' 'FDA Label / KDIGO'),
+
+  (New-RenalRule 'REN-136' 'Hydroxychloroquine (Plaquenil 200mg 必賴克廔)' '\bhydroxychloroquin|\bplaquenil\b|\bgeniquin\b' '止痛/痛風/免疫' 'eGFR' 'Standard' 'eGFR <30 視網膜病變風險倍增／建議減量' `
+    'eGFR ≥60: 200–400 mg/日（依真實體重嚴格控制在 ≤5 mg/kg/日！）' `
+    'eGFR ≥60: ≤5 mg/kg/日' `
+    'eGFR 30–59: 維持 ≤5 mg/kg/日（留意長期累積劑量與定期眼科篩檢）' `
+    'eGFR <30: 【2024 AAO / KDIGO 警訊】腎排泄受阻大幅提高「不可逆黃斑部視網膜病變」風險！建議劑量減低 25–50%（例：200 mg QD 或減至 ≤2.5–3.5 mg/kg/日）並提早年度眼科 OCT/視野檢查！' `
+    'eGFR <15: 減量 25–50%（例：200 mg QD 或 200 mg QOD）並加強眼科追蹤' `
+    'HD: 減量至 200 mg QD 或 QOD（幾乎不被透析清除）。' `
+    'CKD Stage 3b–5 是 Hydroxychloroquine 視網膜毒性最重要可修正危險因子之一！' 'AAO Retinopathy Guidelines / KDIGO 2024'),
+
+  (New-RenalRule 'REN-137' 'Leflunomide (Arheuma 20mg 艾炎寧)' '\bleflunomide\b|\barheuma\b|\barava\b' '止痛/痛風/免疫' 'CrCl' 'Standard' '重度腎不全缺乏安全實證／慎用或避免' `
+    'CrCl ≥30: 10–20 mg QD' `
+    'CrCl ≥30: 無須調整' `
+    'CrCl 30–49: 謹慎使用（追蹤 ALT/AST 與 CBC）' `
+    'CrCl <30: 仿單標示缺乏單劑/多劑重度腎不全安全資料，建議謹慎評估減量至 10 mg QD 或改用其他 DMARD（歐盟仿單中重度腎不全列為慎用/禁忌考量）' `
+    'CrCl <15: 避免使用（若必用須專科監護）' `
+    'HD: 活性代謝物蛋白結合率 >99%，不被血液透析移除。' `
+    '半衰期極長（約 2 週），若發生嚴重毒性須以 Cholestyramine 執行加速廓清程序。' 'FDA Label / EMA SmPC'),
+
+  (New-RenalRule 'REN-138' 'Sulfasalazine (Salazine 500mg 撒樂)' '\bsulfasalazine\b|\bsalazine\b|\bsalazopyrin\b' '止痛/痛風/免疫' 'CrCl' 'Standard' 'CrCl <30 慎用並足量飲水防結晶尿／<10 避免' `
+    'CrCl ≥30: 500–1000 mg BID–TID（服藥期間須充分飲水）' `
+    'CrCl ≥30: 無須調整' `
+    'CrCl 30–49: 維持足量飲水，定期監測尿液分析與 SCr' `
+    'CrCl 10–29: 慎用並考慮減量（高風險引發磺胺結晶尿、尿路結石與急性間質性腎炎），確保每日充足飲水' `
+    'CrCl <10: 建議避免使用（或大幅減量並嚴密追蹤腎功能與全血球）' `
+    'HD: 盡量避免。' `
+    '磺胺類代謝物於酸性尿液易析出結晶傷害腎小管；同時留意 G6PD 蠶豆症溶血風險。' 'Lexicomp / BNF'),
+
+  (New-RenalRule 'REN-139' 'Sulfinpyrazone (Sulfin 100mg 痛風藥)' '\bsulfinpyrazone\b|\bsulfin\b' '止痛/痛風/免疫' 'CrCl' 'High' 'CrCl <50 無效且傷腎／避免使用' `
+    'CrCl ≥50: 100–200 mg BID 隨餐並大量飲水' `
+    'CrCl ≥50: 無須調整（維持高尿量防尿酸結石）' `
+    'CrCl <50: 【建議避免使用！】促尿酸排泄機轉於腎功能退化時失去療效，反而大幅增加尿酸結晶腎病變與急性腎損傷風險' `
+    'CrCl 15–29: 禁止／避免使用' `
+    'CrCl <15: 禁止使用' `
+    '不建議用於血液透析患者（改選 Febuxostat 或低起始 Allopurinol）。' `
+    '強烈抑制 CYP2C9，與 Warfarin 併用具重度出血交互作用！' 'Lexicomp / BNF'),
+
+  (New-RenalRule 'REN-140' 'UFUR (Tegafur/Uracil 100/224mg 口服化療)' '\btegafur\b|\bufur\b' '止痛/痛風/免疫' 'CrCl' 'High' 'CrCl <50 增 5-FU 骨髓與黏膜毒性／<30 慎用' `
+    'CrCl ≥50: 依腫瘤科體表面積計算劑量（通常 300–400 mg/日 分 2–3 次）' `
+    'CrCl ≥50: 標準劑量' `
+    'CrCl 30–49: 腎功能減退會延緩 Uracil 排除而提高 5-FU 暴露量，建議由腫瘤科評估減量 20–25% 並密集追蹤 CBC 與腹瀉' `
+    'CrCl <30: 【高度謹慎或避免使用！】嚴重骨髓抑制、口腔潰瘍與水瀉風險大增，務必由腫瘤科重新評估劑量或替代方案' `
+    'CrCl <15: 避免使用' `
+    'HD: 缺乏安全標準方案，須腫瘤科專科評估。' `
+    '高警訊口服化療藥！嚴禁併用 Warfarin（極易致 INR >10 致命出血）！' 'TFDA 台灣仿單 / Oncology Pharmacy Reference'),
+
+  (New-RenalRule 'REN-141' 'Fexofenadine (Allegra 60mg 艾來)' '\bfexofenadine\b|\ballegra\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'Standard' 'CrCl <80 起始減為 60mg QD' `
+    'CrCl ≥80: 60 mg BID 或 180 mg QD（切勿以葡萄柚汁/柳橙汁/蘋果汁吞服！）' `
+    'CrCl <80 (腎功能減退): 【FDA / TFDA 明確調量】成人起始劑量改為 60 mg QD（每日一次）！' `
+    'CrCl 30–49: 60 mg QD' `
+    'CrCl 15–29: 60 mg QD' `
+    'CrCl <15: 60 mg QD' `
+    'HD: 60 mg QD（透析清除率極微，為透析患者較不易嗜睡之安全抗組織胺選擇）。' `
+    '雖屬 CKD 較安全之第二代抗組織胺（優於 Xyzal），但仿單明確規定腎功能減退須由 60 mg BID 降為 60 mg QD！' 'FDA Label / TFDA 仿單'),
+
+  (New-RenalRule 'REN-142' 'Dapoxetine (Priligy 30mg 必利勁)' '\bdapoxetine\b|\bpriligy\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'High' 'CrCl <30 仿單不建議使用' `
+    'CrCl ≥30: 30 mg PRN（性行為前 1–3 小時服用，24 小時內限 1 次）' `
+    'CrCl ≥30: 輕中度腎衰 (CrCl 30–89) 須慎用並監測姿勢性低血壓與暈厥' `
+    'CrCl 30–49: 慎用，維持 30 mg 上限勿增量至 60 mg' `
+    'CrCl <30: 【TFDA / EMA 仿單不建議使用！】（重度腎衰缺乏安全資料且代謝物蓄積）' `
+    'CrCl <15: 避免使用' `
+    '不建議用於血液透析患者。' `
+    '屬短效 SSRI，禁止與 MAOI、其他 SSRI/SNRI、Tramadol 或強效 CYP3A4 抑制劑併用！' 'TFDA 台灣仿單 / EMA SmPC'),
+
+  (New-RenalRule 'REN-143' 'Sildenafil (Viagra 100mg 威而鋼)' '\bsildenafil\b|\bviagra\b' '心血管/利尿劑' 'CrCl' 'Standard' 'CrCl <30 ED 起始劑量降至 25mg' `
+    'CrCl ≥30: ED 常用 50 mg PRN（範圍 25–100 mg，24 小時內限 1 次）' `
+    'CrCl ≥30: 無須調整' `
+    'CrCl 30–49: 無須調整' `
+    'CrCl <30: 【FDA / TFDA 明確調量】腎重度不全使 Sildenafil AUC 倍增！ED 起始劑量必須調降至 25 mg（本院為 100 mg 錠須特別注意分劑或衛教！）' `
+    'CrCl <15: 起始 25 mg（慎防嚴重低血壓）' `
+    'HD: 起始 25 mg（不被血液透析清除，且避免於透析當日血壓偏低時服用）。' `
+    '絕對禁止與任何硝酸鹽類 (NTG/Isosorbide/Nicorandil) 於 24 小時內併用！' 'FDA Label / TFDA 仿單'),
+
+  (New-RenalRule 'REN-144' 'Propiverine (Urotrol 15mg 優得寧)' '\bpropiverine\b|\burotrol\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'Standard' 'CrCl <30 上限 30 mg/日／慎防尿滯留' `
+    'CrCl ≥30: 15 mg BID–TID（最大 45 mg/日）' `
+    'CrCl ≥30: 無須調整' `
+    'CrCl 30–49: 無須調整（留意排尿困難與口乾便秘）' `
+    'CrCl <30: 每日最大總劑量不超過 30 mg/日（建議由 15 mg QD 起始並監測殘尿量）' `
+    'CrCl <15: 慎用，上限 ≤30 mg/日（歐盟部分仿單於重度腎衰建議慎用或避免）' `
+    'HD: 慎用，由 15 mg QD 起始。' `
+    '高齡 CKD 合併攝護腺肥大者須嚴防急性尿滯留與抗膽鹼譫妄。' 'EMA SmPC / TFDA 仿單'),
+
+  (New-RenalRule 'REN-145' 'Pyridostigmine (Mestinon 60mg 大力丸)' '\bpyridostigmine\b|\bmestinon\b' '精神/神經' 'CrCl' 'High' '約 75% 經腎排除：腎衰須減量防膽鹼危象！' `
+    '正常腎功能: 依重症肌無力症狀分次給藥（通常 30–60 mg Q4–6H）' `
+    'CrCl 50–89: 依症狀調整並留意腹絞痛、流涎與心搏過緩' `
+    'CrCl 30–49: 清除率顯著降低！須調降單次劑量或拉長間隔，並密切區分「肌無力危象」與「過量膽鹼性危象」' `
+    'CrCl 15–29: 劑量明顯下調（半衰期可延長逾 3 倍），由神經科精準依肌力滴定' `
+    'CrCl <15: 大幅減量（參考約原量 25–50% 起依臨床滴定）' `
+    'HD: 明顯減量，依臨床肌無力症狀滴定（無明確透析後常規補服）。' `
+    '75% 原型由腎小管分泌排除，腎衰未減量極易引發流涎、瞳孔縮小、支氣管分泌暴增與呼吸肌無力（膽鹼危象）！' 'FDA Label / Lexicomp'),
+
+  (New-RenalRule 'REN-146' 'Tiotropium 吸入劑 (Spiriva / Spiolto Respimat)' '\btiotropium\b|\bspiriva\b|\bspiolto\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'Standard' 'CrCl ≤50–60 全身暴露增加／監測抗膽鹼反應' `
+    'CrCl >60: Respimat 2.5 mcg 每次 2 吸 QD' `
+    'CrCl 50–60: 【FDA / TFDA 仿單警訊】主要經腎原型排泄，CrCl ≤60 即應留意抗膽鹼副作用' `
+    'CrCl 30–50: 雖不須強制調降吸數，但全身暴露量上升約 50–80%，須密切監測尿滯留、口乾、便秘與眼壓上升' `
+    'CrCl <30: 僅於預期益處大於風險時使用，並嚴密監測抗膽鹼不良反應（或考慮改用非腎臟主排泄之 Umeclidinium / Anoro）' `
+    'CrCl <15: 嚴密監測抗膽鹼副作用（必要時換用 Umeclidinium 類 LAMA）' `
+    'HD: 嚴密監測口乾與尿滯留（若有殘餘尿量）。' `
+    'Respimat 雖為吸入劑，但吸收至體循環之 Tiotropium 約 74% 經腎排泄，為少數具明確腎功能警訊之吸入劑！' 'FDA Label / TFDA 仿單'),
+
+  (New-RenalRule 'REN-147' 'Pseudoephedrine (Pseu sol 鼻塞藥水)' '\bpseudoephedrine\b|\bpseu sol\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'Standard' 'CrCl <30 避免／蓄積致嚴重高血壓與心悸' `
+    'CrCl ≥30: 成人 30–60 mg Q4–6H（最大 240 mg/日）' `
+    'CrCl ≥30: 無須調整（高血壓與甲狀腺亢進者慎用）' `
+    'CrCl 30–49: 採最低有效劑量短期使用並監測血壓與心率' `
+    'CrCl <30: 【建議避免使用！】約 70–90% 經腎原型排除，腎衰蓄積極易誘發血壓飆升、心悸、心律不整與失眠躁動' `
+    'CrCl <15: 避免使用（鼻塞改用生理食鹽水洗鼻或短期局部鼻噴劑）' `
+    'HD: 避免使用（不易被透析有效清除）。' `
+    '注意本院複方 Hiros (Cetirizine/Pseudoephedrine) 亦含 Pseudoephedrine，CKD 患者請留意血壓與尿滯留！' 'Lexicomp / FDA Label'),
+
+  (New-RenalRule 'REN-148' 'Mannitol 20% 注射液 (甘露醇)' '\bmannitol\b' '心血管/利尿劑' 'eGFR' 'High' '無尿／嚴重腎衰竭絕對禁忌' `
+    '正常腎功能: 降腦壓 0.25–1 g/kg IV（輸注前確認血漿滲透壓 <320 mOsm/kg）' `
+    'eGFR ≥50: 常規使用並監測尿量、血鈉與血漿滲透壓' `
+    'eGFR 30–49: 給藥前須先給予測試劑量確認尿量反應，密切監測 SCr 與電解質' `
+    'eGFR 15–29: 極高風險誘發滲透性腎病變 (Osmotic nephrosis)、高血鉀與肺水腫，慎用並嚴測滲透壓間隙' `
+    'eGFR <15 / 無尿 (Anuria): 【絕對禁忌使用！】（無法排泄將致致命性肺水腫與高滲透壓休克）' `
+    'HD: 絕對禁忌使用（若意外中毒可由血液透析清除 Mannitol）。' `
+    '輸注過快或未評估無尿狀態極易引發急性肺水腫與高血鉀！' 'FDA Label / Neurocritical Care Guidelines'),
+
+  (New-RenalRule 'REN-149' 'Vadadustat (Vafseo 300mg 腎性貧血 HIF-PHI)' '\bvadadustat\b|\bvafseo\b' '內分泌/代謝' 'eGFR' 'High' '僅核准用於穩定透析 ≥3 個月 CKD 患者！' `
+    '穩定透析 (HD/PD ≥3 個月): 起始 300 mg PO QD（範圍 150–600 mg QD），每 4 週依血紅素 (Hb) 調整' `
+    '未透析 CKD (NDD-CKD): 【FDA 尚未核准用於未透析 CKD！】（大型試驗 PRO2TECT 顯示非透析患者 MACE 心血管血栓事件風險上升）' `
+    '未透析 CKD (eGFR 30–49): 不建議使用（非核准適應症，心血管風險較高）' `
+    '未透析 CKD (eGFR 15–29): 不建議使用（僅限已穩定透析 ≥3 個月患者）' `
+    '未透析 CKD (eGFR <15): 進入常規透析滿 3 個月後方核准使用' `
+    'HD / PD (已透析 ≥3 個月): 起始 300 mg QD，【與透析時間無關】；目標維持 Hb 10–11 g/dL（若 Hb >11 g/dL 或 2 週升 >1 g/dL 須減量或暫停，以防中風與動靜脈瘻管栓塞！）。' `
+    '與含鐵劑、鈣片、降磷劑 (Calowlin/Mg/Al) 至少錯開 1 小時服用以免螯合吸收下降！' 'FDA Label 2024 / KDIGO Anemia'),
+
+  (New-RenalRule 'REN-150' 'Mexiletine (Meletin 100mg 脈律循)' '\bmexiletine\b|\bmeletin\b' '心血管/利尿劑' 'CrCl' 'Standard' 'CrCl <10 劑量調降 25–50%' `
+    'CrCl ≥10: 100–200 mg Q8H 隨餐服用（最大 1200 mg/日）' `
+    'CrCl ≥10: 無須調整' `
+    'CrCl 30–49: 無須調整（留意尿液 pH 極端鹼化會減少排除）' `
+    'CrCl 10–29: 維持常規但須密切觀察頭暈、震顫、口齒不清與心律變化' `
+    'CrCl <10: 建議調降維持劑量 25–50%（清除率降低且半衰期延長）' `
+    'HD: 調降劑量 25–50%（幾乎不被血液透析清除，不須透析後補服）。' `
+    '窄治療區間抗心律不整藥；避免併用會使尿液過度鹼化之高劑量 NaHCO3 或 Acetazolamide。' 'Lexicomp / FDA Label'),
+
+  (New-RenalRule 'REN-151' 'Pralidoxime (Pampara 500mg 有機磷解毒劑)' '\bpralidoxime\b|\bpampara\b' '腸胃/泌尿/骨鬆/其他' 'CrCl' 'Standard' '約 80–90% 經腎排除：腎衰調降維持輸注速率' `
+    '正常腎功能: 負荷 1–2 g IV，之後維持 500 mg/hr 連續輸注或 1–2 g Q6–12H' `
+    'CrCl 50–89: 負荷劑量照常，維持期視腎功能與膽鹼症狀微調' `
+    'CrCl 30–49: 負荷劑量照常，維持輸注劑量應適度調降以防高血壓與肌無力毒性' `
+    'CrCl <30: 負荷劑量照常，維持劑量須顯著減量（約減 50%）並嚴密監測血壓、心率與神經肌肉功能' `
+    'CrCl <15: 負荷劑量後減量維持並密切監測' `
+    'HD: 負荷劑量照常，維持減量並視臨床症狀調整。' `
+    '急救負荷劑量不可延誤或減量，僅調整後續維持劑量。' 'FDA Label / Lexicomp'),
+
+  (New-RenalRule 'REN-152' 'Naltrexone (Notholic 50mg 酒癮戒治)' '\bnaltrexone\b|\bnotholic\b' '精神/神經' 'CrCl' 'Standard' '急性腎衰避免／中重度腎不全慎用' `
+    '正常腎功能: 50 mg PO QD（確認已完全停用鴉片類 7–10 天以上！）' `
+    'CrCl 50–89: 維持 50 mg QD，監測肝功能與噁心反應' `
+    'CrCl 30–49: 活性代謝物 6-β-naltrexol 經腎排除，中重度腎不全應謹慎使用並留意噁心、頭暈與肝酵素上升' `
+    'CrCl <30: 缺乏安全實證，建議慎用（急性腎衰竭應避免使用）' `
+    'CrCl <15: 慎用或評估替代酒癮治療策略' `
+    'HD: 缺乏透析藥動數據，慎用。' `
+    '酒癮門診比較：Acamprosate 於 CrCl <30 絕對禁用；Naltrexone 主要肝代謝故 CKD 相對較可考量，但須確認肝功能良好且無併用鴉片止痛藥！' 'FDA Label / ASAM Guidelines')
 )
 
 # Export renal_rules.csv (UTF-8 without BOM for clean Google Sheet import)
