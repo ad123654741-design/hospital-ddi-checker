@@ -2609,8 +2609,8 @@
           listEl.innerHTML = `
             <div class="empty-state safe-state">
               <div class="empty-icon">✓</div>
-              <div class="empty-title" style="color:var(--ok);">目前醫囑無需常規腎功能劑量調整</div>
-              <div class="empty-sub">已篩檢目前 ${state.orderCodes.length} 項品項，均未命中需腎調清單</div>
+              <div class="empty-title" style="color:var(--ok);">未命中需常規腎功能調量或腎衰禁忌項目</div>
+              <div class="empty-sub">已核對本院 ${state.orderCodes.length} 項醫囑（共比對 ${state.renalRules.length} 條腎調規則），仍請依病人個別檢驗值與仿單綜合評估</div>
             </div>
           `;
           return;
@@ -2701,7 +2701,7 @@
         }).join('');
 
         const safeFooter = state.renalSafeCount > 0
-          ? `<div class="renal-safe-note">其餘 ${state.renalSafeCount} 項醫囑無需常規腎功能劑量調整。</div>` : '';
+          ? `<div class="renal-safe-note">其餘 ${state.renalSafeCount} 項醫囑未命中常規腎調或腎衰禁忌清單（仍請依臨床狀況綜合評估）。</div>` : '';
 
         listEl.innerHTML = cardsHtml + safeFooter;
       }
