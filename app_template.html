@@ -1911,14 +1911,14 @@
             resolve(rows);
           };
           const script = document.createElement('script');
-          script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=responseHandler:${cbName}&gid=${encodeURIComponent(gid)}`;
+          script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=responseHandler:${cbName}&headers=1&gid=${encodeURIComponent(gid)}`;
           script.onerror = () => { cleanup(); reject(new Error('net')); };
           document.head.appendChild(script);
         });
       }
 
       async function fetchSheetTab(sheetId, gid) {
-        const csvUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&gid=${encodeURIComponent(gid)}`;
+        const csvUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&headers=1&gid=${encodeURIComponent(gid)}`;
         try {
           const res = await fetch(csvUrl, { cache: 'no-store' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1943,20 +1943,24 @@
             fetchSheetTab(state.sheetId, DEFAULT_SHEET_CONFIG.gids.renal).catch(() => [])
           ]);
 
-          if (rulesRows.length > 0 && rulesRows[0].rule_id) state.rules = rulesRows;
-          if (renalRows.length > 0 && renalRows[0].renal_id) compileRenalRules(renalRows);
-          if (activeRows.length > 0 && activeRows[0].code) {
+          if (rulesRows.length >= 50 && rulesRows[0].rule_id && rulesRows[0].drug_a && rulesRows[0].drug_b) {
+            state.rules = rulesRows;
+          }
+          if (renalRows.length >= 50 && renalRows[0].renal_id && renalRows[0].match_re) {
+            compileRenalRules(renalRows);
+          }
+          if (activeRows.length >= 100 && activeRows[0].code && activeRows[0].ingredients !== undefined && activeRows[0].classes !== undefined) {
             state.activeItems = activeRows.map(r => unpackCompactItem([
               r.code, r.nhi_code, r.brand, r.mdp_name, r.generic, r.unit,
               r.status_code, r.category, r.route, r.ingredients, r.classes, r.flags, ''
             ]));
             retagRenalOnItems(state.activeItems);
             rebuildItemIndex();
-          } else if (renalRows.length > 0) {
+          } else if (renalRows.length >= 50) {
             retagRenalOnItems(state.activeItems);
             retagRenalOnItems(state.inactiveItems);
           }
-          if (ingRows.length > 0 && ingRows[0].ingredient_id) {
+          if (ingRows.length >= 20 && ingRows[0].ingredient_id) {
             for (const r of ingRows) {
               if (r.ingredient_id && r.display_name) state.ingNames[r.ingredient_id] = r.display_name;
             }
@@ -2087,7 +2091,7 @@
         const filteredDdi = ddiList.filter(res => {
           const pk = [res.drugA.code, res.drugB.code].sort().join('|');
           if (broadRuleIds.has(res.rule_id) && pairHasSpecific.has(pk)) return false;
-          if (res.rule_id === 'DDI-045' && pairHasContra.has(pk)) return false;
+          if ((res.rule_id === 'DDI-045' || res.rule_id === 'DDI-237') && pairHasContra.has(pk)) return false;
           return true;
         });
 
