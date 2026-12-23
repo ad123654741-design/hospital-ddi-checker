@@ -1407,7 +1407,34 @@ $renalRules = @(
     'CrCl <30: 缺乏安全實證，建議慎用（急性腎衰竭應避免使用）' `
     'CrCl <15: 慎用或評估替代酒癮治療策略' `
     'HD: 缺乏透析藥動數據，慎用。' `
-    '酒癮門診比較：Acamprosate 於 CrCl <30 絕對禁用；Naltrexone 主要肝代謝故 CKD 相對較可考量，但須確認肝功能良好且無併用鴉片止痛藥！' 'FDA Label / ASAM Guidelines')
+    '酒癮門診比較：Acamprosate 於 CrCl <30 絕對禁用；Naltrexone 主要肝代謝故 CKD 相對較可考量，但須確認肝功能良好且無併用鴉片止痛藥！' 'FDA Label / ASAM Guidelines'),
+
+  (New-RenalRule 'REN-153' 'Phenytoin (Dilantin / Aleviatin 癲能停)' '\bphenytoin\b|\bdilantin\b|\baleviatin\b' '精神/神經' 'CrCl' 'High' 'CrCl <15 / 尿毒症必測 Free Phenytoin 防誤加量中毒！' `
+    'CrCl ≥15: 標準維持劑量（目標 Total 10–20 mcg/mL；Free 1–2 mcg/mL）' `
+    'CrCl 50–89: 標準劑量（若白蛋白 <3.5 g/dL 須校正 Total Phenytoin）' `
+    'CrCl 30–49: 標準劑量，併低白蛋白時以 Sheiner-Tozer 公式校正濃度' `
+    'CrCl 15–29: 尿毒代謝物開始置換白蛋白結合使游離態上升，建議監測 Free Phenytoin 並依臨床中毒徵象調量' `
+    'CrCl <15 (尿毒症/ESRD): 【臨床重大陷阱！】Total Phenytoin 檢驗值會呈「偽性偏低」，但具活性之 Free Phenytoin 比例倍增！切勿僅憑 Total 偏低就加量，必須檢測 Free Phenytoin（或採用 ESRD 校正係數 0.1：Corrected = Measured / [0.1×Alb + 0.1]）！' `
+    'HD: 維持常規劑量（僅約 2–4% 被透析移除，無須補服），務必以 Free Phenytoin (目標 1–2 mcg/mL) 及眼球震顫/步態不穩評估！' `
+    '窄治療區間高警訊！CKD Stage 5 / HD 患者依 Total 濃度盲目加量是院內常見 Phenytoin 中毒主因。' 'Lexicomp / Winter-Tozer Clinical PK'),
+
+  (New-RenalRule 'REN-154' 'Valproate (Depakine 帝拔癲)' '\bvalproate\b|\bvalproic\b|\bdepakine\b|\bdepatec\b|\bdepavent\b' '精神/神經' 'CrCl' 'Standard' '重度腎衰／低白蛋白游離態上升，留意臨床毒性' `
+    '正常腎功能: 依癲癇或躁鬱症滴定（Total 目標 50–100 mcg/mL）' `
+    'CrCl ≥30: 無須常規減量' `
+    'CrCl 30–49: 無須常規減量' `
+    'CrCl 15–29: 蛋白結合率下降使游離態 Valproate 比例升高，即使 Total 濃度正常仍可能出現嗜睡、震顫或血小板低下！' `
+    'CrCl <15 (ESRD): 蛋白結合顯著下降 (游離分率可由 10% 升至 >20%)，解讀血中濃度務必搭配臨床症狀（必要時測 Free Valproate）並審慎調整' `
+    'HD: 高度蛋白結合，常規透析移除 <20%，無須常規補服（惟急性過量中毒時高通量透析可協助清除游離藥物）。' `
+    '嚴禁併用 Carbapenem 類抗生素 (Meropenem/Ertapenem/Imipenem)！' 'FDA Label / Lexicomp'),
+
+  (New-RenalRule 'REN-155' 'ARB 血管張力素受體阻斷劑 (Candesartan / Olmesartan / Valsartan / Losartan / Irbesartan / Telmisartan / Azilsartan)' '\bcandesartan\b|\bblopress\b|\bolmesartan\b|\bolsaa\b|\bsevikar\b|\bvalsartan\b|\bdiovan\b|\bexnortan\b|\blosartan\b|\bcozaar\b|\birbesartan\b|\baprovel\b|\btelmisartan\b|\bmicardis\b|\btwynsta\b|\bazilsartan\b|\bedarbi\b' '心血管/利尿劑' 'CrCl' 'Standard' 'CrCl <20–30 低起始／追蹤 SCr (+30%) 與 K+' `
+    'CrCl ≥30: 依高血壓／蛋白尿／心衰竭常規劑量（為糖尿病腎病變與蛋白尿 CKD 首選保護藥！）' `
+    'CrCl ≥30: 標準劑量，啟用或加量後 1–2 週追蹤 SCr 與 K+' `
+    'CrCl 30–49: 具明確心腎保護，維持標準並追蹤血鉀與腎功能（SCr 微升 ≤30% 屬預期效應勿驟停！）' `
+    'CrCl <30: 【Olmesartan CrCl <20 上限 20 mg QD；Candesartan 重度腎衰建議低劑量 4 mg QD 起始】；其餘 ARB 雖不強制減量，但須低劑量起始並密切監測高血鉀與血壓！' `
+    'CrCl <15 (未透析): 依 KDIGO 2024 不必僅因 eGFR <15 就主動停藥，但若出現無法控制之高血鉀 (K+ >5.5) 或嚴重低血壓須減量或停藥' `
+    'HD: 不被血液透析移除，注意透析中低血壓與透析前血鉀 (K+)。' `
+    'KDIGO 2024 重點：啟用 ARB 後 SCr 較基準上升 ≤30% 且無高血鉀時應續用保護腎臟；避免與 ACEI 雙重阻斷或併用 NSAIDs！' 'KDIGO 2024 CKD Guidelines / FDA Label')
 )
 
 # Export renal_rules.csv (UTF-8 without BOM for clean Google Sheet import)
